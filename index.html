@@ -445,6 +445,14 @@
       display:block; margin-top:8px;
       font-family:'Great Vibes', cursive; font-size:26px; color:#ffd0e6;
     }
+    .riddle-closing {
+      margin-top:14px;
+      font-family:'Playfair Display', serif;
+      font-style:italic;
+      font-size:14.5px;
+      line-height:1.7;
+      color:#f0d7e4;
+    }
     .riddle-replay {
       margin-top:14px;
       display:inline-block;
@@ -735,6 +743,7 @@
 
     <div class="riddle-result" id="riddleResult">
       <p id="riddleResultText"></p>
+      <p class="riddle-closing">Makasih udah jadi kamu. Aku sayang kamu, hari ini dan sesudahnya.</p>
       <span class="em">— 21.02.2025 ❤️</span>
       <button class="riddle-replay" id="riddleReplay" type="button">putar lagi ↺</button>
     </div>
@@ -1025,6 +1034,12 @@
         options: ["Rindu", "Alarm", "Hujan"],
         answer: 0,
         feedback: "Benar. Rindu yang datang sendiri, biasanya pas lagi kangen kamu."
+      },
+      {
+        question: "Kalau aku lagi capek, apa yang paling aku butuhin?",
+        options: ["Kamu", "Tidur", "Kopi"],
+        answer: 0,
+        feedback: "Benar. Cukup kamu, sisanya jadi lebih ringan."
       }
     ];
 
