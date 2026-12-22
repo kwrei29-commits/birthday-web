@@ -114,13 +114,19 @@
     .cake .candle { position:absolute; left:50%; transform:translateX(-50%); width:7px; height:36px; bottom:102px; border-radius:3px; background:repeating-linear-gradient(45deg,#fbe6ef 0 6px,#e7a9c4 6px 12px); }
     .cake .flame {
       position:absolute; left:50%; transform:translateX(-50%);
-      width:17px; height:28px; bottom:138px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+      width:17px; height:28px; bottom:137px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
       background:radial-gradient(circle at 50% 70%, #fff7cf 0%, #ffd06b 45%, #ff8a3c 80%, transparent 100%);
       box-shadow:0 0 30px 10px rgba(255,190,100,.55);
       animation:flicker 1s ease-in-out infinite alternate; transform-origin:50% 100%;
     }
     @keyframes flicker { 0% { transform:translateX(-50%) scale(1) rotate(-2deg); } 100% { transform:translateX(-50%) scale(1.08,1.15) rotate(2deg); } }
-    .cake .flame.out { opacity:0; box-shadow:none; transition:opacity .35s ease; }
+    .cake .flame.out { animation: flameFall .9s ease-in forwards; }
+    @keyframes flameFall {
+      0%   { opacity:1; transform:translateX(-50%) scale(1) rotate(0deg); }
+      25%  { opacity:.9; transform:translate(-46%, 8px) scale(.9) rotate(12deg); }
+      60%  { opacity:.45; transform:translate(-38%, 34px) scale(.6) rotate(28deg); }
+      100% { opacity:0; transform:translate(-30%, 70px) scale(.25) rotate(45deg); box-shadow:none; }
+    }
     .letter {
       margin-top:10px; padding:26px 28px; border-radius:20px;
       background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,180,220,.04));
@@ -195,7 +201,7 @@
   </main>
 
   <button class="music-btn" id="musicBtn" title="Musik">♪</button>
-  <audio id="bgm" loop preload="none">
+  <audio id="bgm" loop preload="auto">
     <source src="romantic.mp3" type="audio/mpeg">
   </audio>
 
@@ -269,6 +275,7 @@
       blown = true;
       flame.classList.add('out');
       lit = false;
+      setTimeout(() => { flame.style.display = 'none'; }, 950);
       window.dispatchEvent(new CustomEvent('extinguish'));
       cakeHint.style.opacity = '0';
       hint2.textContent = 'lilin ditiup ✦';
