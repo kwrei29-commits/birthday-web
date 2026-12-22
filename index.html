@@ -146,8 +146,25 @@
     #screen2 { position:relative; z-index:4; overflow:hidden; isolation:isolate; }
     #screen2.hidden { position:absolute; z-index:1; }
 
-    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish, .riddle-trigger, .polaroid-trigger, .secret-actions {
+    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish, .riddle-trigger, .polaroid-trigger, .secret-actions, .days-together {
       position:relative; z-index:6;
+    }
+
+    .days-together {
+      margin-top:10px;
+      font-family:'Playfair Display', serif;
+      font-style:italic;
+      font-weight:500;
+      font-size:clamp(12.5px, 2.6vw, 14.5px);
+      letter-spacing:.03em;
+      color:#e2c0d1;
+      text-shadow:0 0 18px rgba(255,110,175,.3);
+    }
+    .days-together .days-num {
+      font-style:normal;
+      font-weight:700;
+      color:#ffd9ea;
+      font-size:1.15em;
     }
 
     .eyebrow {
@@ -631,6 +648,7 @@
     <section class="screen hidden" id="screen2">
       <div class="eyebrow">Selamat ulang tahun</div>
       <h1>Yang ke-<span id="age">18</span> tahun</h1>
+      <p class="days-together" id="daysTogether"></p>
 
       <div class="cake" id="cake" title="Tiup lilinnya">
         <div class="plate"></div>
@@ -708,6 +726,7 @@
     const CONFIG = {
       name: "Seyla",
       age: 18,
+      togetherSince: "2025-02-21",
       letter: "Tumbuh satu tahun lagi itu nggak gampang, dan aku bangga kamu masih di sini, masih jadi kamu yang aku kenal. Semoga tahun ini dipenuhi hal-hal yang bikin kamu senyum sendiri waktu ingat — dan aku cuma mau jadi salah satu alasan di antaranya.",
       signature: "— aku",
     };
@@ -731,6 +750,19 @@
     document.getElementById('age').textContent = CONFIG.age;
     document.getElementById('letterText').textContent = CONFIG.letter;
     document.getElementById('signature').textContent = CONFIG.signature;
+
+    (function renderDaysTogether() {
+      const [y, m, d] = CONFIG.togetherSince.split('-').map(Number);
+      const start = new Date(y, m - 1, d);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const days = Math.max(0, Math.round((today - start) / 86400000));
+      const el = document.getElementById('daysTogether');
+      const num = document.createElement('span');
+      num.className = 'days-num';
+      num.textContent = String(days);
+      el.append('udah ', num, ` hari bareng, sejak ${String(d).padStart(2, '0')}.${String(m).padStart(2, '0')}.${y}`);
+    })();
 
     const lock = document.getElementById('lock');
     const lockCard = document.getElementById('lockCard');
