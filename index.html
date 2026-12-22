@@ -29,11 +29,7 @@
       backdrop-filter:blur(18px);
       transition:opacity .65s ease, visibility .65s ease;
     }
-    .lock.hidden {
-      opacity:0;
-      visibility:hidden;
-      pointer-events:none;
-    }
+    .lock.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     .lock-card {
       width:min(92vw, 420px);
       padding:34px 28px;
@@ -57,12 +53,7 @@
       line-height:1.2;
       margin-bottom:10px;
     }
-    .lock-sub {
-      font-size:13.5px;
-      font-weight:300;
-      color:#d9c2cf;
-      margin-bottom:22px;
-    }
+    .lock-sub { font-size:13.5px; font-weight:300; color:#d9c2cf; margin-bottom:22px; }
     #lockForm { display:flex; flex-direction:column; gap:12px; }
     #lockInput {
       width:100%;
@@ -79,10 +70,7 @@
       transition:border .25s ease, box-shadow .25s ease;
     }
     #lockInput::placeholder { color:#a98ea0; letter-spacing:0; }
-    #lockInput:focus {
-      border-color:rgba(255,150,200,.65);
-      box-shadow:0 0 0 4px rgba(255,120,180,.12);
-    }
+    #lockInput:focus { border-color:rgba(255,150,200,.65); box-shadow:0 0 0 4px rgba(255,120,180,.12); }
     #lockForm button {
       padding:13px 20px;
       border-radius:999px;
@@ -98,12 +86,7 @@
     }
     #lockForm button:hover { transform:translateY(-2px); box-shadow:0 16px 44px rgba(255,80,150,.35); }
     #lockForm button:active { transform:scale(.97); }
-    .lock-error {
-      min-height:20px;
-      margin-top:12px;
-      font-size:12.5px;
-      color:#ffb4c9;
-    }
+    .lock-error { min-height:20px; margin-top:12px; font-size:12.5px; color:#ffb4c9; }
     .lock-card.shake { animation:lockShake .38s ease; }
     @keyframes lockShake {
       0%,100% { transform:translateX(0); }
@@ -144,29 +127,18 @@
       transition:opacity .7s ease, transform .7s ease, filter .7s ease;
     }
     .screen.hidden {
-      opacity:0;
-      visibility:hidden;
+      opacity:0; visibility:hidden;
       transform:translateY(22px) scale(.96);
       filter:blur(6px);
       pointer-events:none;
       position:absolute;
       z-index:1;
     }
-
-    #screen2 {
-      position:relative;
-      z-index:4;
-      overflow:hidden;
-      isolation:isolate;
-    }
-    #screen2.hidden {
-      position:absolute;
-      z-index:1;
-    }
+    #screen2 { position:relative; z-index:4; overflow:hidden; isolation:isolate; }
+    #screen2.hidden { position:absolute; z-index:1; }
 
     .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish {
-      position:relative;
-      z-index:6;
+      position:relative; z-index:6;
     }
 
     .eyebrow {
@@ -194,10 +166,7 @@
     }
     .ornament {
       display:flex; align-items:center; justify-content:center; gap:14px;
-      margin:18px 0 6px;
-      color:#ffa9cd;
-      font-size:13px;
-      letter-spacing:.35em;
+      margin:18px 0 6px; color:#ffa9cd; font-size:13px; letter-spacing:.35em;
     }
     .ornament::before, .ornament::after {
       content:""; height:1px; width:70px;
@@ -217,8 +186,7 @@
       border:1px solid rgba(255,190,220,.45);
       background:linear-gradient(135deg, rgba(255,105,165,.38), rgba(175,105,255,.28));
       color:#fff; font-size:14px; font-weight:500; letter-spacing:.02em;
-      cursor:pointer;
-      backdrop-filter:blur(12px);
+      cursor:pointer; backdrop-filter:blur(12px);
       box-shadow:0 12px 44px rgba(255,80,150,.3), inset 0 1px 0 rgba(255,255,255,.2);
       transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
     }
@@ -241,7 +209,6 @@
     .cake .icing { position:absolute; left:50%; transform:translateX(-50%); width:114px; height:16px; bottom:86px; border-radius:12px; background:linear-gradient(180deg,#fff6fb,#ffd6e8); box-shadow:0 4px 0 rgba(255,255,255,.25); }
     .cake .icing::after { content:""; position:absolute; left:8px; right:8px; top:10px; height:12px; background:radial-gradient(circle at 10% 0, #ffd6e8 6px, transparent 7px) 0 0/22px 12px repeat-x; }
     .cake .candle { position:absolute; left:50%; transform:translateX(-50%); width:7px; height:36px; bottom:102px; border-radius:3px; background:repeating-linear-gradient(45deg,#fbe6ef 0 6px,#e7a9c4 6px 12px); }
-
     .cake .flame {
       position:absolute; left:50%; transform:translateX(-50%);
       width:17px; height:28px; bottom:137px;
@@ -255,7 +222,6 @@
       0% { transform:translateX(-50%) scale(1) rotate(-2deg); }
       100% { transform:translateX(-50%) scale(1.08,1.15) rotate(2deg); }
     }
-
     .cake .flame.blowing { animation: blowWobble .5s ease-in-out; }
     @keyframes blowWobble {
       0%   { transform:translateX(-50%) rotate(0deg) scale(1); opacity:1; }
@@ -266,7 +232,6 @@
       80%  { transform:translate(-52%, 0) rotate(-3deg) scale(1); opacity:.92; }
       100% { transform:translateX(-50%) rotate(0deg) scale(1); opacity:1; }
     }
-
     .cake .flame.dying { animation: flameDie .55s ease-in forwards; }
     @keyframes flameDie {
       0%   { transform:translateX(-50%) scale(1) rotate(0deg); opacity:1; }
@@ -274,17 +239,12 @@
       70%  { transform:translate(-48%, 5px) scale(.38) rotate(10deg); opacity:.55; }
       100% { transform:translate(-45%, 9px) scale(.05) rotate(25deg); opacity:0; box-shadow:none; }
     }
-
-    .cake .smoke {
-      position:absolute; left:50%; bottom:142px;
-      width:0; height:0; z-index:4; pointer-events:none;
-    }
+    .cake .smoke { position:absolute; left:50%; bottom:142px; width:0; height:0; z-index:4; pointer-events:none; }
     .cake .puff {
       position:absolute; left:-9px; bottom:0;
       width:18px; height:18px; border-radius:50%;
       background:radial-gradient(circle, rgba(238,238,238,.7) 0%, rgba(200,200,210,.28) 45%, rgba(200,200,210,0) 75%);
-      filter:blur(2px);
-      opacity:0;
+      filter:blur(2px); opacity:0;
       animation:smokeRise 2.4s ease-out forwards;
       pointer-events:none;
     }
@@ -310,19 +270,113 @@
     #cakeHint { transition: opacity .5s ease; }
 
     .wish {
-      margin:14px auto 0;
-      max-width:460px;
+      margin:14px auto 0; max-width:460px;
       font-family:'Playfair Display', serif;
       font-size:clamp(15px, 3.4vw, 19px);
-      line-height:1.6;
-      color:#ffd9ea;
+      line-height:1.6; color:#ffd9ea;
       text-shadow:0 0 22px rgba(255,110,175,.5);
-      opacity:0;
-      transform:translateY(10px);
+      opacity:0; transform:translateY(10px);
       transition:opacity .9s ease, transform .9s ease;
       pointer-events:none;
     }
     .wish.show { opacity:1; transform:translateY(0); }
+
+    /* TEBAK-TEBAKAN TERSEMBUNYI */
+    .riddle-trigger {
+      margin:18px auto 0;
+      display:none;
+      align-items:center;
+      gap:8px;
+      padding:10px 18px;
+      border-radius:999px;
+      border:1px dashed rgba(255,190,220,.35);
+      background:rgba(255,255,255,.04);
+      color:#ffb9d7;
+      font-family:'Inter', sans-serif;
+      font-size:12.5px;
+      letter-spacing:.04em;
+      cursor:pointer;
+      backdrop-filter:blur(10px);
+      transition:background .25s ease, transform .25s ease, border-color .25s ease;
+    }
+    .riddle-trigger.show { display:inline-flex; }
+    .riddle-trigger:hover { background:rgba(255,120,180,.12); border-color:rgba(255,160,210,.65); transform:translateY(-2px); }
+
+    .riddle-panel {
+      margin:18px auto 0;
+      width:min(100%, 480px);
+      padding:22px 20px;
+      border-radius:20px;
+      text-align:left;
+      background:linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,180,220,.04));
+      border:1px solid rgba(255,190,220,.24);
+      backdrop-filter:blur(16px);
+      box-shadow:0 18px 55px rgba(0,0,0,.4);
+      display:none;
+      opacity:0;
+      transform:translateY(10px);
+      transition:opacity .45s ease, transform .45s ease;
+    }
+    .riddle-panel.show { display:block; opacity:1; transform:translateY(0); }
+    .riddle-head {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:14px;
+    }
+    .riddle-label {
+      font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
+      color:#ffb4cf; opacity:.9;
+    }
+    .riddle-close {
+      width:26px; height:26px; border-radius:50%;
+      border:1px solid rgba(255,190,220,.25);
+      background:transparent; color:#ffd0e6;
+      cursor:pointer; font-size:14px; line-height:1;
+    }
+    .riddle-step { font-size:11px; color:#b99aa9; margin-bottom:8px; }
+    .riddle-question {
+      font-family:'Playfair Display', serif;
+      font-size:18px; line-height:1.45; color:#fff2f8;
+      margin-bottom:14px;
+    }
+    .riddle-options { display:flex; flex-direction:column; gap:8px; }
+    .riddle-option {
+      text-align:left;
+      padding:11px 14px;
+      border-radius:12px;
+      border:1px solid rgba(255,190,220,.2);
+      background:rgba(255,255,255,.04);
+      color:#f2e3ea;
+      font-family:'Inter', sans-serif;
+      font-size:13.5px;
+      cursor:pointer;
+      transition:background .2s ease, border .2s ease, transform .2s ease;
+    }
+    .riddle-option:hover { background:rgba(255,120,180,.14); border-color:rgba(255,160,210,.55); transform:translateX(2px); }
+    .riddle-option.correct { background:rgba(120,255,180,.16); border-color:rgba(120,255,180,.55); }
+    .riddle-option.wrong { background:rgba(255,90,120,.16); border-color:rgba(255,90,120,.55); }
+    .riddle-feedback {
+      min-height:20px; margin-top:10px; font-size:12.5px; color:#ffd0e6;
+    }
+    .riddle-next {
+      margin-top:12px;
+      display:none;
+      padding:9px 18px;
+      border-radius:999px;
+      border:1px solid rgba(255,190,220,.4);
+      background:linear-gradient(135deg, rgba(255,105,165,.35), rgba(175,105,255,.25));
+      color:#fff; font-family:'Inter', sans-serif; font-size:13px; cursor:pointer;
+    }
+    .riddle-next.show { display:inline-block; }
+    .riddle-result { display:none; margin-top:6px; }
+    .riddle-result.show { display:block; }
+    .riddle-result p {
+      font-family:'Playfair Display', serif;
+      font-size:17px; line-height:1.6; color:#ffe2ef;
+    }
+    .riddle-result .em {
+      display:block; margin-top:8px;
+      font-family:'Great Vibes', cursive; font-size:26px; color:#ffd0e6;
+    }
 
     .heart {
       position:fixed; bottom:-40px; font-size:18px; z-index:2; pointer-events:none;
@@ -420,6 +474,29 @@
         <p id="letterText"></p>
         <span class="sign" id="signature">— aku</span>
       </div>
+
+      <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
+
+      <div class="riddle-panel" id="riddlePanel">
+        <div class="riddle-head">
+          <span class="riddle-label">Tebak-tebakan</span>
+          <button class="riddle-close" id="riddleClose" title="Tutup">✕</button>
+        </div>
+
+        <div id="riddleQuiz">
+          <div class="riddle-step" id="riddleStep"></div>
+          <div class="riddle-question" id="riddleQuestion"></div>
+          <div class="riddle-options" id="riddleOptions"></div>
+          <div class="riddle-feedback" id="riddleFeedback"></div>
+          <button class="riddle-next" id="riddleNext">Lanjut</button>
+        </div>
+
+        <div class="riddle-result" id="riddleResult">
+          <p id="riddleResultText"></p>
+          <span class="em">— 21.02.2025 ❤️</span>
+        </div>
+      </div>
+
       <div class="hint" id="hint2">tiup lilinnya dulu</div>
     </section>
   </main>
@@ -456,7 +533,6 @@
       if (lockInput.value.trim() === PASSWORD) {
         lockError.textContent = '';
         lock.classList.add('hidden');
-        document.body.classList.add('unlocked');
       } else {
         lockError.textContent = 'Kata kunci salah. Coba lagi ya.';
         lockCard.classList.remove('shake');
@@ -478,6 +554,18 @@
     const cakeHint = document.getElementById('cakeHint');
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
+
+    const riddleTrigger = document.getElementById('riddleTrigger');
+    const riddlePanel = document.getElementById('riddlePanel');
+    const riddleClose = document.getElementById('riddleClose');
+    const riddleQuiz = document.getElementById('riddleQuiz');
+    const riddleStep = document.getElementById('riddleStep');
+    const riddleQuestion = document.getElementById('riddleQuestion');
+    const riddleOptions = document.getElementById('riddleOptions');
+    const riddleFeedback = document.getElementById('riddleFeedback');
+    const riddleNext = document.getElementById('riddleNext');
+    const riddleResult = document.getElementById('riddleResult');
+    const riddleResultText = document.getElementById('riddleResultText');
 
     let activeSection = 1;
     let lit = false;
@@ -605,8 +693,101 @@
         letter.classList.add('open');
         spawnHearts(24);
       }, 1500);
+
+      setTimeout(() => {
+        riddleTrigger.classList.add('show');
+      }, 1900);
     });
 
+    /* ===== TEBAK-TEBAKAN ===== */
+    const RIDDLES = [
+      {
+        question: "Tanggal berapa kita mulai?",
+        options: ["21-02-2025", "22-02-2025", "21-02-2024"],
+        answer: 0,
+        feedback: "Bener. 21 Februari 2025 — hari pertama kita."
+      },
+      {
+        question: "Aku nggak bisa dilihat, tapi selalu ada buat kamu. Apa aku?",
+        options: ["Perhatian", "Bayangan", "Notifikasi"],
+        answer: 0,
+        feedback: "Betul. Perhatian yang nggak selalu kelihatan."
+      },
+      {
+        question: "Kalau kamu salah jawab, aku masih sayang nggak?",
+        options: ["Tergantung", "Selalu", "Nggak tahu"],
+        answer: 1,
+        feedback: "Selalu. Nggak ada salah jawab yang bikin kurang."
+      },
+      {
+        question: "Aku muncul tiap hari tanpa diminta. Apa aku?",
+        options: ["Rindu", "Alarm", "Hujan"],
+        answer: 0,
+        feedback: "Bener. Rindu yang dateng sendiri."
+      }
+    ];
+
+    let riddleIndex = 0;
+    let riddleLocked = false;
+
+    function renderRiddle() {
+      const item = RIDDLES[riddleIndex];
+      riddleLocked = false;
+      riddleStep.textContent = `Tebakan ${riddleIndex + 1} / ${RIDDLES.length}`;
+      riddleQuestion.textContent = item.question;
+      riddleFeedback.textContent = '';
+      riddleNext.classList.remove('show');
+      riddleOptions.innerHTML = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'riddle-option';
+        btn.textContent = opt;
+        btn.addEventListener('click', () => {
+          if (riddleLocked) return;
+          riddleLocked = true;
+
+          if (idx === item.answer) {
+            btn.classList.add('correct');
+            riddleFeedback.textContent = item.feedback;
+            riddleNext.classList.add('show');
+            spawnHearts(6);
+          } else {
+            btn.classList.add('wrong');
+            riddleFeedback.textContent = 'Belum tepat. Coba pilihan lain ya.';
+            setTimeout(() => {
+              btn.classList.remove('wrong');
+              riddleLocked = false;
+            }, 700);
+          }
+        });
+        riddleOptions.appendChild(btn);
+      });
+    }
+
+    riddleTrigger.addEventListener('click', () => {
+      riddlePanel.classList.add('show');
+      renderRiddle();
+    });
+
+    riddleClose.addEventListener('click', () => {
+      riddlePanel.classList.remove('show');
+    });
+
+    riddleNext.addEventListener('click', () => {
+      riddleIndex++;
+      if (riddleIndex >= RIDDLES.length) {
+        riddleQuiz.style.display = 'none';
+        riddleResult.classList.add('show');
+        riddleResultText.textContent = "Kamu berhasil nebak semuanya. Hadiahnya... aku, dan semua hari setelah 21 Februari 2025.";
+        spawnHearts(26);
+      } else {
+        renderRiddle();
+      }
+    });
+
+    /* ===== CANVAS FX ===== */
     const canvas = document.getElementById('fx');
     const ctx = canvas.getContext('2d');
     let W, H, particles = [], sparks = [];
