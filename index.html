@@ -63,7 +63,7 @@
       background:rgba(20,8,20,.65);
       color:#fff;
       font-family:'Inter', sans-serif;
-      font-size:15px;
+      font-size:16px;
       text-align:center;
       letter-spacing:.08em;
       outline:none;
@@ -352,6 +352,7 @@
       display:none;
       opacity:0;
       transition:opacity .35s ease;
+      touch-action:none;
     }
     .riddle-backdrop.show, .polaroid-backdrop.show { display:block; opacity:1; }
     .riddle-panel {
@@ -517,6 +518,15 @@
     .polaroid-photo img {
       width:100%; height:100%; object-fit:cover; display:block;
       -webkit-user-drag:none;
+    }
+    .polaroid-photo.missing {
+      display:grid; place-items:center;
+      background:linear-gradient(160deg,#ff9cc6,#b68cff 60%,#2a1424);
+    }
+    .polaroid-photo.missing::after {
+      content:"💗";
+      font-size:42px;
+      filter:drop-shadow(0 0 14px rgba(255,120,180,.6));
     }
     .polaroid-caption {
       display:block;
@@ -754,9 +764,11 @@
     (function renderDaysTogether() {
       const [y, m, d] = CONFIG.togetherSince.split('-').map(Number);
       const start = new Date(y, m - 1, d);
+      if (!Number.isFinite(start.getTime())) return;
       const now = new Date();
       const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
       const days = Math.max(0, Math.round((today - start) / 86400000));
+      if (!Number.isFinite(days)) return;
       const el = document.getElementById('daysTogether');
       const num = document.createElement('span');
       num.className = 'days-num';
@@ -904,7 +916,10 @@
       }
     }
 
+    let started = false;
     startBtn.addEventListener('click', () => {
+      if (started) return;
+      started = true;
       if (bgm.paused) toggleMusic();
       screen1.classList.add('hidden');
 
@@ -1025,7 +1040,11 @@
       riddlePanel.classList.add('show');
       riddleBackdrop.classList.add('show');
       riddlePanel.scrollTop = 0;
-      renderRiddle();
+      // render hanya kalau kuis belum pernah dimulai / belum selesai;
+      // kalau cuma ditutup lalu dibuka lagi, progress tetap terjaga
+      if (riddleIndex < RIDDLES.length && riddleOptions.children.length === 0) {
+        renderRiddle();
+      }
     }
 
     function closeRiddle() {
@@ -1061,6 +1080,10 @@
         img.src = item.src;
         img.alt = item.caption;
         img.loading = 'lazy';
+        img.addEventListener('error', () => {
+          img.remove();
+          photo.classList.add('missing');
+        });
         photo.appendChild(img);
 
         const caption = document.createElement('span');
@@ -1076,8 +1099,14 @@
     renderPolaroids();
 
     function openLightbox(item) {
+      polaroidLightboxImg.style.visibility = 'hidden';
+      polaroidLightboxImg.onload = () => { polaroidLightboxImg.style.visibility = 'visible'; };
+      polaroidLightboxImg.onerror = () => { polaroidLightboxImg.style.visibility = 'hidden'; };
       polaroidLightboxImg.src = item.src;
       polaroidLightboxImg.alt = item.caption;
+      if (polaroidLightboxImg.complete && polaroidLightboxImg.naturalWidth > 0) {
+        polaroidLightboxImg.style.visibility = 'visible';
+      }
       polaroidLightboxCaption.textContent = item.caption;
       polaroidLightbox.classList.add('show');
     }
@@ -1105,6 +1134,8 @@
     polaroidLightbox.addEventListener('click', closeLightbox);
 
     riddleNext.addEventListener('click', () => {
+      if (!riddleNext.classList.contains('show')) return;
+      riddleNext.classList.remove('show');
       riddleIndex++;
       if (riddleIndex >= RIDDLES.length) {
         riddleQuiz.style.display = 'none';
