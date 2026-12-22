@@ -394,11 +394,15 @@
       color:#ffb4cf; opacity:.9;
     }
     .riddle-close, .polaroid-close {
+      position:relative;
       width:26px; height:26px; border-radius:50%;
       border:1px solid rgba(255,190,220,.25);
       background:transparent; color:#ffd0e6;
       cursor:pointer; font-size:14px; line-height:1;
       flex:0 0 auto;
+    }
+    .riddle-close::after, .polaroid-close::after {
+      content:""; position:absolute; inset:-9px; border-radius:50%;
     }
     .riddle-step { font-size:11px; color:#b99aa9; margin-bottom:8px; }
     .riddle-question {
@@ -445,7 +449,7 @@
       display:block; margin-top:8px;
       font-family:'Great Vibes', cursive; font-size:26px; color:#ffd0e6;
     }
-    .riddle-closing {
+    .riddle-result .riddle-closing {
       margin-top:14px;
       font-family:'Playfair Display', serif;
       font-style:italic;
@@ -608,6 +612,19 @@
       font-size:20px;
       color:#ffe2ef;
     }
+    .polaroid-lightbox.missing img { display:none; }
+    .polaroid-lightbox.missing .polaroid-lightbox-inner::before {
+      content:"💗";
+      display:grid; place-items:center;
+      width:min(78vw, 360px);
+      aspect-ratio:1 / 1;
+      margin:0 auto;
+      border-radius:4px;
+      border:8px solid #fff8f5;
+      background:linear-gradient(160deg,#ff9cc6,#b68cff 60%,#2a1424);
+      font-size:72px;
+      box-shadow:0 30px 90px rgba(0,0,0,.7);
+    }
 
     .heart {
       position:fixed; bottom:-40px; font-size:18px; z-index:2; pointer-events:none;
@@ -660,6 +677,9 @@
       .polaroid { padding:6px 6px 10px; }
       .polaroid-caption { font-size:13.5px; margin-top:7px; }
       .polaroid-lightbox p { font-size:17px; }
+    }
+    @media (max-width: 720px), (max-height: 480px) {
+      #screen2.blown { padding-bottom:72px; }
     }
   </style>
 </head>
@@ -891,25 +911,29 @@
       bokeh.appendChild(s);
     }
 
+    function syncMusicBtn() {
+      const on = !bgm.paused && !bgm.ended;
+      musicBtn.classList.toggle('playing', on);
+      musicBtn.textContent = on ? '♫' : '♪';
+    }
     function toggleMusic() {
       if (bgm.paused) {
         bgm.volume = 0.55;
-        bgm.play().then(() => {
-          musicBtn.classList.add('playing');
-          musicBtn.textContent = '♫';
-        }).catch(() => {});
+        bgm.play().then(syncMusicBtn).catch(syncMusicBtn);
       } else {
         bgm.pause();
-        musicBtn.classList.remove('playing');
-        musicBtn.textContent = '♪';
+        syncMusicBtn();
       }
     }
+    bgm.addEventListener('play', syncMusicBtn);
+    bgm.addEventListener('pause', syncMusicBtn);
+    bgm.addEventListener('ended', syncMusicBtn);
     musicBtn.addEventListener('click', toggleMusic);
 
     function playBlowSound() {
       try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
+        if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
 
         const duration = 1.0;
         const sampleRate = audioCtx.sampleRate;
@@ -1000,6 +1024,7 @@
       }, 1250);
 
       setTimeout(() => {
+        screen2.classList.add('blown');
         letter.classList.add('open');
         spawnHearts(24);
       }, 1500);
@@ -1148,9 +1173,16 @@
     renderPolaroids();
 
     function openLightbox(item) {
+      polaroidLightbox.classList.remove('missing');
       polaroidLightboxImg.style.visibility = 'hidden';
-      polaroidLightboxImg.onload = () => { polaroidLightboxImg.style.visibility = 'visible'; };
-      polaroidLightboxImg.onerror = () => { polaroidLightboxImg.style.visibility = 'hidden'; };
+      polaroidLightboxImg.onload = () => {
+        polaroidLightbox.classList.remove('missing');
+        polaroidLightboxImg.style.visibility = 'visible';
+      };
+      polaroidLightboxImg.onerror = () => {
+        polaroidLightbox.classList.add('missing');
+        polaroidLightboxImg.style.visibility = 'hidden';
+      };
       polaroidLightboxImg.src = item.src;
       polaroidLightboxImg.alt = item.caption;
       if (polaroidLightboxImg.complete && polaroidLightboxImg.naturalWidth > 0) {
