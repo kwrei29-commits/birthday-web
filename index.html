@@ -60,12 +60,16 @@
       z-index:1;
     }
 
-    /* SECTION 2 dibatasi: semua efek api/asap tidak boleh keluar dari section */
     #screen2 {
       position:relative;
       z-index:4;
       overflow:hidden;
       isolation:isolate;
+    }
+
+    #screen2.hidden {
+      position:absolute;
+      z-index:1;
     }
 
     .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish {
@@ -342,7 +346,7 @@
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
 
-    let activeSection = 1; // hanya SECTION 2 yang boleh menggambar api/partikel
+    let activeSection = 1;
     let lit = false;
     let blown = false;
     let audioCtx = null;
@@ -537,6 +541,7 @@
     }, 800);
 
     window.addEventListener('extinguish', () => {
+      updateOrigin();
       const r = screen2.getBoundingClientRect();
       makeBurst(originX, originY, 110);
       makeBurst(r.left * devicePixelRatio, r.top * devicePixelRatio, 60);
@@ -548,7 +553,6 @@
       t += 0.016;
       ctx.clearRect(0, 0, W, H);
 
-      // SECTION 1: canvas tidak menggambar apa pun
       if (activeSection !== 2) {
         requestAnimationFrame(frame);
         return;
@@ -560,7 +564,6 @@
         return;
       }
 
-      // Semua FX SECTION 2 di-clip ke bounding box SECTION 2
       ctx.save();
       ctx.beginPath();
       ctx.rect(
@@ -622,4 +625,4 @@
     frame();
   </script>
 </body>
-</html>
+</html
