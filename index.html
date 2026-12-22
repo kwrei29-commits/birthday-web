@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Selamat Ulang Tahun, Seyla</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Inter:wght@300;400;500&family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
@@ -21,8 +21,13 @@
     /* PASSWORD GATE */
     .lock {
       position:fixed; inset:0; z-index:100;
-      display:grid; place-items:center;
+      display:flex; align-items:center; justify-content:center;
+      overflow-y:auto; overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
       padding:24px;
+      padding-top:calc(24px + env(safe-area-inset-top, 0px));
+      padding-bottom:calc(24px + env(safe-area-inset-bottom, 0px));
       background:
         radial-gradient(60% 45% at 50% 35%, rgba(255,120,170,.16), transparent 70%),
         #0a0510;
@@ -32,6 +37,7 @@
     .lock.hidden { opacity:0; visibility:hidden; pointer-events:none; }
     .lock-card {
       width:min(92vw, 420px);
+      margin:auto;
       padding:34px 28px;
       border-radius:24px;
       text-align:center;
@@ -539,7 +545,10 @@
 
     .polaroid-lightbox {
       position:fixed; inset:0; z-index:70;
-      display:none; place-items:center;
+      display:none; align-items:center; justify-content:center;
+      overflow-y:auto; overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
       padding:24px;
       background:rgba(5,2,8,.9);
       backdrop-filter:blur(10px);
@@ -547,9 +556,10 @@
       opacity:0;
       transition:opacity .25s ease;
     }
-    .polaroid-lightbox.show { display:grid; opacity:1; }
+    .polaroid-lightbox.show { display:flex; opacity:1; }
     .polaroid-lightbox-inner {
       max-width:min(92vw, 520px);
+      margin:auto;
       text-align:center;
       transform:scale(.94);
       transition:transform .25s ease;
@@ -583,7 +593,9 @@
       100% { transform:translateY(-115vh) scale(1.2) rotate(18deg); opacity:0; }
     }
     .music-btn {
-      position:fixed; right:18px; bottom:18px; z-index:20;
+      position:fixed; z-index:20;
+      right:calc(18px + env(safe-area-inset-right, 0px));
+      bottom:calc(18px + env(safe-area-inset-bottom, 0px));
       width:46px; height:46px; border-radius:50%;
       border:1px solid rgba(255,190,220,.4);
       background:rgba(30,10,30,.55); color:#ffd5e8;
@@ -927,6 +939,7 @@
         activeSection = 2;
         lit = true;
         clearFx();
+        document.querySelector('main').scrollTop = 0;
         screen2.classList.remove('hidden');
         spawnHearts(14);
       }, 350);
