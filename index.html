@@ -146,7 +146,7 @@
     #screen2 { position:relative; z-index:4; overflow:hidden; isolation:isolate; }
     #screen2.hidden { position:absolute; z-index:1; }
 
-    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish, .riddle-trigger {
+    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish, .riddle-trigger, .polaroid-trigger, .secret-actions {
       position:relative; z-index:6;
     }
 
@@ -290,9 +290,20 @@
     }
     .wish.show { opacity:1; transform:translateY(0); }
 
-    /* TEBAK-TEBAKAN TERSEMBUNYI */
-    .riddle-trigger {
-      margin:16px auto 0;
+    /* TOMBOL RAHASIA */
+    .secret-actions {
+      display:none;
+      justify-content:center;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:16px;
+      position:relative;
+      z-index:6;
+    }
+    .secret-actions.show { display:flex; }
+    .riddle-trigger, .polaroid-trigger {
+      margin:0;
       display:none;
       align-items:center;
       gap:8px;
@@ -308,10 +319,16 @@
       backdrop-filter:blur(10px);
       transition:background .25s ease, transform .25s ease, border-color .25s ease;
     }
-    .riddle-trigger.show { display:inline-flex; }
-    .riddle-trigger:hover { background:rgba(255,120,180,.12); border-color:rgba(255,160,210,.65); transform:translateY(-2px); }
+    .riddle-trigger.show,
+    .secret-actions.show .riddle-trigger,
+    .secret-actions.show .polaroid-trigger { display:inline-flex; }
+    .riddle-trigger:hover, .polaroid-trigger:hover {
+      background:rgba(255,120,180,.12);
+      border-color:rgba(255,160,210,.65);
+      transform:translateY(-2px);
+    }
 
-    .riddle-backdrop {
+    .riddle-backdrop, .polaroid-backdrop {
       position:fixed; inset:0; z-index:55;
       background:rgba(8,3,10,.74);
       backdrop-filter:blur(6px);
@@ -319,7 +336,7 @@
       opacity:0;
       transition:opacity .35s ease;
     }
-    .riddle-backdrop.show { display:block; opacity:1; }
+    .riddle-backdrop.show, .polaroid-backdrop.show { display:block; opacity:1; }
     .riddle-panel {
       position:fixed; left:50%; top:50%; z-index:60;
       width:min(92vw, 480px);
@@ -352,11 +369,12 @@
       font-size:10.5px; letter-spacing:.18em; text-transform:uppercase;
       color:#ffb4cf; opacity:.9;
     }
-    .riddle-close {
+    .riddle-close, .polaroid-close {
       width:26px; height:26px; border-radius:50%;
       border:1px solid rgba(255,190,220,.25);
       background:transparent; color:#ffd0e6;
       cursor:pointer; font-size:14px; line-height:1;
+      flex:0 0 auto;
     }
     .riddle-step { font-size:11px; color:#b99aa9; margin-bottom:8px; }
     .riddle-question {
@@ -404,6 +422,129 @@
       font-family:'Great Vibes', cursive; font-size:26px; color:#ffd0e6;
     }
 
+    /* POLAROID KITA */
+    .polaroid-panel {
+      position:fixed; left:50%; top:50%; z-index:60;
+      width:min(94vw, 760px);
+      max-height:88vh; max-height:88dvh;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
+      padding:24px 24px 22px;
+      border-radius:22px;
+      text-align:left;
+      background:linear-gradient(160deg, rgba(48,22,44,.96), rgba(24,10,28,.97));
+      border:1px solid rgba(255,190,220,.28);
+      backdrop-filter:blur(16px);
+      box-shadow:0 24px 80px rgba(0,0,0,.6);
+      display:none;
+      opacity:0;
+      transform:translate(-50%,-50%) translateY(10px) scale(.97);
+      transition:opacity .35s ease, transform .35s ease;
+    }
+    .polaroid-panel.show {
+      display:block;
+      opacity:1;
+      transform:translate(-50%,-50%) scale(1);
+    }
+    .polaroid-head {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      margin-bottom:16px;
+    }
+    .polaroid-title {
+      font-family:'Great Vibes', cursive;
+      font-size:32px; line-height:1.1;
+      color:#ffd0e6;
+      text-shadow:0 0 22px rgba(255,110,175,.45);
+    }
+    .polaroid-sub { margin-top:4px; font-size:11.5px; color:#b99aa9; letter-spacing:.03em; }
+    .polaroid-grid {
+      display:grid;
+      grid-template-columns:repeat(3, minmax(0, 1fr));
+      gap:20px;
+      padding:6px 4px 10px;
+    }
+    .polaroid {
+      --tilt:-2deg;
+      appearance:none;
+      border:0;
+      font:inherit;
+      padding:9px 9px 13px;
+      background:linear-gradient(160deg,#fffaf7,#f6e7ee);
+      border-radius:4px;
+      box-shadow:0 14px 34px rgba(0,0,0,.42);
+      transform:rotate(var(--tilt));
+      transition:transform .3s ease, box-shadow .3s ease;
+      cursor:pointer;
+      animation:polaroidIn .55s ease backwards;
+      animation-delay:var(--delay, 0s);
+      text-align:center;
+    }
+    .polaroid:hover {
+      transform:rotate(0deg) translateY(-5px) scale(1.03);
+      box-shadow:0 22px 46px rgba(0,0,0,.5);
+      z-index:2;
+    }
+    @keyframes polaroidIn {
+      0% { opacity:0; transform:translateY(18px) rotate(calc(var(--tilt) * -1.6)) scale(.9); }
+      100% { opacity:1; transform:translateY(0) rotate(var(--tilt)) scale(1); }
+    }
+    .polaroid-photo {
+      display:block;
+      width:100%;
+      aspect-ratio:1 / 1;
+      overflow:hidden;
+      border-radius:2px;
+      background:#2a1424;
+    }
+    .polaroid-photo img {
+      width:100%; height:100%; object-fit:cover; display:block;
+      -webkit-user-drag:none;
+    }
+    .polaroid-caption {
+      display:block;
+      margin-top:9px;
+      font-family:'Dancing Script', cursive;
+      font-size:16px; line-height:1.25;
+      color:#4a2238;
+      min-height:20px;
+    }
+
+    .polaroid-lightbox {
+      position:fixed; inset:0; z-index:70;
+      display:none; place-items:center;
+      padding:24px;
+      background:rgba(5,2,8,.9);
+      backdrop-filter:blur(10px);
+      cursor:zoom-out;
+      opacity:0;
+      transition:opacity .25s ease;
+    }
+    .polaroid-lightbox.show { display:grid; opacity:1; }
+    .polaroid-lightbox-inner {
+      max-width:min(92vw, 520px);
+      text-align:center;
+      transform:scale(.94);
+      transition:transform .25s ease;
+    }
+    .polaroid-lightbox.show .polaroid-lightbox-inner { transform:scale(1); }
+    .polaroid-lightbox img {
+      display:block;
+      max-width:100%;
+      max-height:72vh;
+      margin:0 auto;
+      border-radius:4px;
+      border:8px solid #fff8f5;
+      box-shadow:0 30px 90px rgba(0,0,0,.7);
+      -webkit-user-drag:none;
+    }
+    .polaroid-lightbox p {
+      margin-top:14px;
+      font-family:'Dancing Script', cursive;
+      font-size:20px;
+      color:#ffe2ef;
+    }
+
     .heart {
       position:fixed; bottom:-40px; font-size:18px; z-index:2; pointer-events:none;
       animation:rise linear forwards; opacity:.9;
@@ -447,6 +588,12 @@
       .lock-card { padding:28px 20px; }
       .riddle-panel { padding:18px 16px; }
       .riddle-question { font-size:16.5px; }
+      .polaroid-panel { padding:18px 14px 16px; }
+      .polaroid-title { font-size:27px; }
+      .polaroid-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:13px; padding:4px 2px 8px; }
+      .polaroid { padding:6px 6px 10px; }
+      .polaroid-caption { font-size:13.5px; margin-top:7px; }
+      .polaroid-lightbox p { font-size:17px; }
     }
   </style>
 </head>
@@ -498,7 +645,10 @@
       <p class="sub" id="cakeHint">Klik kue atau lilin buat tiup lilinnya 🕯️</p>
       <p class="wish" id="wish">Yeay! Semoga semua harapanmu menjadi kenyataan ❤️</p>
 
-      <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
+      <div class="secret-actions" id="secretActions">
+        <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
+        <button class="polaroid-trigger" id="polaroidTrigger">📸 polaroid kita</button>
+      </div>
 
       <div class="letter" id="letter">
         <p id="letterText"></p>
@@ -530,6 +680,25 @@
     </div>
   </div>
 
+  <div class="polaroid-backdrop" id="polaroidBackdrop"></div>
+  <div class="polaroid-panel" id="polaroidPanel" role="dialog" aria-modal="true" aria-label="Polaroid Kita">
+    <div class="polaroid-head">
+      <div>
+        <div class="polaroid-title">Polaroid Kita</div>
+        <div class="polaroid-sub">klik fotonya buat lihat lebih dekat</div>
+      </div>
+      <button class="polaroid-close" id="polaroidClose" title="Tutup">✕</button>
+    </div>
+    <div class="polaroid-grid" id="polaroidGrid"></div>
+  </div>
+
+  <div class="polaroid-lightbox" id="polaroidLightbox">
+    <div class="polaroid-lightbox-inner">
+      <img id="polaroidLightboxImg" alt="" />
+      <p id="polaroidLightboxCaption"></p>
+    </div>
+  </div>
+
   <button class="music-btn" id="musicBtn" title="Musik">♪</button>
   <audio id="bgm" loop preload="auto">
     <source src="romantic.mp3" type="audio/mpeg">
@@ -545,6 +714,18 @@
 
     /* GANTI PASSWORD DI SINI */
     const PASSWORD = "21022025";
+
+    /* GANTI FOTO + CAPTION POLAROID DI SINI
+       taruh file foto di folder "foto/" lalu ganti src-nya,
+       contoh: { src: "foto/01.jpg", caption: "..." } */
+    const POLAROIDS = [
+      { src: "foto/01.svg", caption: "Awal kita — 21.02.2025" },
+      { src: "foto/02.svg", caption: "Ketawa paling receh" },
+      { src: "foto/03.svg", caption: "Jalan sore itu" },
+      { src: "foto/04.svg", caption: "Kamu yang paling cantik" },
+      { src: "foto/05.svg", caption: "Hari biasa jadi spesial" },
+      { src: "foto/06.svg", caption: "Sampai tahun depan, ya" },
+    ];
 
     document.getElementById('girlName').textContent = CONFIG.name;
     document.getElementById('age').textContent = CONFIG.age;
@@ -595,6 +776,16 @@
     const riddleNext = document.getElementById('riddleNext');
     const riddleResult = document.getElementById('riddleResult');
     const riddleResultText = document.getElementById('riddleResultText');
+
+    const secretActions = document.getElementById('secretActions');
+    const polaroidTrigger = document.getElementById('polaroidTrigger');
+    const polaroidPanel = document.getElementById('polaroidPanel');
+    const polaroidBackdrop = document.getElementById('polaroidBackdrop');
+    const polaroidClose = document.getElementById('polaroidClose');
+    const polaroidGrid = document.getElementById('polaroidGrid');
+    const polaroidLightbox = document.getElementById('polaroidLightbox');
+    const polaroidLightboxImg = document.getElementById('polaroidLightboxImg');
+    const polaroidLightboxCaption = document.getElementById('polaroidLightboxCaption');
 
     let activeSection = 1;
     let lit = false;
@@ -724,7 +915,7 @@
       }, 1500);
 
       setTimeout(() => {
-        riddleTrigger.classList.add('show');
+        secretActions.classList.add('show');
       }, 1700);
     });
 
@@ -814,8 +1005,72 @@
     riddleClose.addEventListener('click', closeRiddle);
     riddleBackdrop.addEventListener('click', closeRiddle);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && riddlePanel.classList.contains('show')) closeRiddle();
+      if (e.key !== 'Escape') return;
+      if (polaroidLightbox.classList.contains('show')) { closeLightbox(); return; }
+      if (polaroidPanel.classList.contains('show')) closePolaroid();
+      if (riddlePanel.classList.contains('show')) closeRiddle();
     });
+
+    /* ===== POLAROID KITA ===== */
+    const POLAROID_TILTS = [-3, 2.2, -1.5, 2.8, -2.2, 1.6];
+
+    function renderPolaroids() {
+      POLAROIDS.forEach((item, i) => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'polaroid';
+        card.style.setProperty('--tilt', POLAROID_TILTS[i % POLAROID_TILTS.length] + 'deg');
+        card.style.setProperty('--delay', (i * 0.07).toFixed(2) + 's');
+        card.setAttribute('aria-label', item.caption);
+
+        const photo = document.createElement('span');
+        photo.className = 'polaroid-photo';
+        const img = document.createElement('img');
+        img.src = item.src;
+        img.alt = item.caption;
+        img.loading = 'lazy';
+        photo.appendChild(img);
+
+        const caption = document.createElement('span');
+        caption.className = 'polaroid-caption';
+        caption.textContent = item.caption;
+
+        card.appendChild(photo);
+        card.appendChild(caption);
+        card.addEventListener('click', () => openLightbox(item));
+        polaroidGrid.appendChild(card);
+      });
+    }
+    renderPolaroids();
+
+    function openLightbox(item) {
+      polaroidLightboxImg.src = item.src;
+      polaroidLightboxImg.alt = item.caption;
+      polaroidLightboxCaption.textContent = item.caption;
+      polaroidLightbox.classList.add('show');
+    }
+
+    function closeLightbox() {
+      polaroidLightbox.classList.remove('show');
+    }
+
+    function openPolaroid() {
+      closeRiddle();
+      polaroidPanel.classList.add('show');
+      polaroidBackdrop.classList.add('show');
+      polaroidPanel.scrollTop = 0;
+    }
+
+    function closePolaroid() {
+      polaroidPanel.classList.remove('show');
+      polaroidBackdrop.classList.remove('show');
+      closeLightbox();
+    }
+
+    polaroidTrigger.addEventListener('click', openPolaroid);
+    polaroidClose.addEventListener('click', closePolaroid);
+    polaroidBackdrop.addEventListener('click', closePolaroid);
+    polaroidLightbox.addEventListener('click', closeLightbox);
 
     riddleNext.addEventListener('click', () => {
       riddleIndex++;
