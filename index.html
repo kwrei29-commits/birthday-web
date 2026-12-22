@@ -445,6 +445,25 @@
       display:block; margin-top:8px;
       font-family:'Great Vibes', cursive; font-size:26px; color:#ffd0e6;
     }
+    .riddle-replay {
+      margin-top:14px;
+      display:inline-block;
+      padding:8px 16px;
+      border-radius:999px;
+      border:1px dashed rgba(255,190,220,.4);
+      background:rgba(255,255,255,.04);
+      color:#ffb9d7;
+      font-family:'Inter', sans-serif;
+      font-size:12.5px;
+      letter-spacing:.03em;
+      cursor:pointer;
+      transition:background .25s ease, transform .25s ease, border-color .25s ease;
+    }
+    .riddle-replay:hover {
+      background:rgba(255,120,180,.14);
+      border-color:rgba(255,160,210,.65);
+      transform:translateY(-2px);
+    }
 
     /* POLAROID KITA */
     .polaroid-panel {
@@ -717,6 +736,7 @@
     <div class="riddle-result" id="riddleResult">
       <p id="riddleResultText"></p>
       <span class="em">— 21.02.2025 ❤️</span>
+      <button class="riddle-replay" id="riddleReplay" type="button">putar lagi ↺</button>
     </div>
   </div>
 
@@ -832,6 +852,7 @@
     const riddleNext = document.getElementById('riddleNext');
     const riddleResult = document.getElementById('riddleResult');
     const riddleResultText = document.getElementById('riddleResultText');
+    const riddleReplay = document.getElementById('riddleReplay');
 
     const secretActions = document.getElementById('secretActions');
     const polaroidTrigger = document.getElementById('polaroidTrigger');
@@ -1159,6 +1180,16 @@
       } else {
         renderRiddle();
       }
+    });
+
+    riddleReplay.addEventListener('click', () => {
+      riddleIndex = 0;
+      riddleLocked = false;
+      riddleQuiz.style.display = '';
+      riddleResult.classList.remove('show');
+      renderRiddle();
+      riddlePanel.scrollTop = 0;
+      spawnHearts(8);
     });
 
     /* ===== CANVAS FX ===== */
