@@ -14,8 +14,11 @@
       background:radial-gradient(120% 100% at 50% 110%, #2a0f22 0%, #160817 45%, #0a0510 100%);
       color:#fbeef4;
       user-select:none;
+      position:relative;
+      isolation:isolate;
     }
-    canvas#fx { position:fixed; inset:0; width:100%; height:100%; z-index:0; }
+
+    canvas#fx { position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; }
     .glow {
       position:fixed; inset:0; z-index:1; pointer-events:none;
       background:
@@ -38,12 +41,24 @@
       85% { opacity:.5; }
       100% { transform:translateY(-110vh) scale(1.2); opacity:0; }
     }
-    main { position:relative; z-index:3; height:100%; display:grid; place-items:center; padding:28px; }
+
+    main { position:relative; z-index:4; height:100%; display:grid; place-items:center; padding:28px; }
     .screen {
+      position:relative; z-index:4;
       width:min(94vw, 600px); text-align:center;
       transition:opacity .7s ease, transform .7s ease, filter .7s ease;
     }
-    .screen.hidden { opacity:0; transform:translateY(22px) scale(.96); filter:blur(6px); pointer-events:none; position:absolute; }
+    .screen.hidden {
+      opacity:0; transform:translateY(22px) scale(.96);
+      filter:blur(6px); pointer-events:none;
+      position:absolute; z-index:4;
+    }
+
+    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish {
+      position:relative;
+      z-index:6;
+    }
+
     .eyebrow {
       font-family:'Great Vibes', cursive;
       font-size:clamp(20px, 4vw, 30px);
@@ -99,8 +114,12 @@
     }
     .btn:hover { transform:translateY(-3px); box-shadow:0 20px 56px rgba(255,80,150,.45); }
     .btn:active { transform:scale(.96); }
+
+    .cake { position:relative; z-index:5; }
+    .music-btn { position:fixed; z-index:20; }
+
     .cake {
-      position:relative; width:200px; height:160px; margin:10px auto 18px;
+      width:200px; height:160px; margin:10px auto 18px;
       cursor:pointer; filter:drop-shadow(0 14px 34px rgba(255,110,170,.28));
       transition:transform .3s ease;
     }
@@ -112,21 +131,66 @@
     .cake .icing { position:absolute; left:50%; transform:translateX(-50%); width:114px; height:16px; bottom:86px; border-radius:12px; background:linear-gradient(180deg,#fff6fb,#ffd6e8); box-shadow:0 4px 0 rgba(255,255,255,.25); }
     .cake .icing::after { content:""; position:absolute; left:8px; right:8px; top:10px; height:12px; background:radial-gradient(circle at 10% 0, #ffd6e8 6px, transparent 7px) 0 0/22px 12px repeat-x; }
     .cake .candle { position:absolute; left:50%; transform:translateX(-50%); width:7px; height:36px; bottom:102px; border-radius:3px; background:repeating-linear-gradient(45deg,#fbe6ef 0 6px,#e7a9c4 6px 12px); }
+
     .cake .flame {
       position:absolute; left:50%; transform:translateX(-50%);
-      width:17px; height:28px; bottom:137px; border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
+      width:17px; height:28px; bottom:137px;
+      border-radius:50% 50% 50% 50% / 60% 60% 40% 40%;
       background:radial-gradient(circle at 50% 70%, #fff7cf 0%, #ffd06b 45%, #ff8a3c 80%, transparent 100%);
       box-shadow:0 0 30px 10px rgba(255,190,100,.55);
-      animation:flicker 1s ease-in-out infinite alternate; transform-origin:50% 100%;
+      animation:flicker 1s ease-in-out infinite alternate;
+      transform-origin:50% 100%;
     }
-    @keyframes flicker { 0% { transform:translateX(-50%) scale(1) rotate(-2deg); } 100% { transform:translateX(-50%) scale(1.08,1.15) rotate(2deg); } }
-    .cake .flame.out { animation: flameFall .9s ease-in forwards; }
-    @keyframes flameFall {
-      0%   { opacity:1; transform:translateX(-50%) scale(1) rotate(0deg); }
-      25%  { opacity:.9; transform:translate(-46%, 8px) scale(.9) rotate(12deg); }
-      60%  { opacity:.45; transform:translate(-38%, 34px) scale(.6) rotate(28deg); }
-      100% { opacity:0; transform:translate(-30%, 70px) scale(.25) rotate(45deg); box-shadow:none; }
+    @keyframes flicker {
+      0% { transform:translateX(-50%) scale(1) rotate(-2deg); }
+      100% { transform:translateX(-50%) scale(1.08,1.15) rotate(2deg); }
     }
+
+    /* 1. api bergoyang kena angin */
+    .cake .flame.blowing {
+      animation: blowWobble .5s ease-in-out;
+    }
+    @keyframes blowWobble {
+      0%   { transform:translateX(-50%) rotate(0deg) scale(1); opacity:1; }
+      15%  { transform:translate(-60%, 0) rotate(-12deg) scale(1.06,.94); opacity:.95; }
+      30%  { transform:translate(-40%, 0) rotate(11deg) scale(.94,1.06); opacity:1; }
+      45%  { transform:translate(-58%, 0) rotate(-8deg) scale(1.03,.97); opacity:.9; }
+      60%  { transform:translate(-44%, 0) rotate(7deg) scale(.97,1.03); opacity:1; }
+      80%  { transform:translate(-52%, 0) rotate(-3deg) scale(1); opacity:.92; }
+      100% { transform:translateX(-50%) rotate(0deg) scale(1); opacity:1; }
+    }
+
+    /* 2. api mengecil lalu padam halus */
+    .cake .flame.dying {
+      animation: flameDie .55s ease-in forwards;
+    }
+    @keyframes flameDie {
+      0%   { transform:translateX(-50%) scale(1) rotate(0deg); opacity:1; }
+      35%  { transform:translate(-50%, 2px) scale(.72) rotate(-6deg); opacity:.9; }
+      70%  { transform:translate(-48%, 5px) scale(.38) rotate(10deg); opacity:.55; }
+      100% { transform:translate(-45%, 9px) scale(.05) rotate(25deg); opacity:0; box-shadow:none; }
+    }
+
+    /* 3. asap setelah api padam */
+    .cake .smoke {
+      position:absolute; left:50%; bottom:142px;
+      width:0; height:0; z-index:4; pointer-events:none;
+    }
+    .cake .puff {
+      position:absolute; left:-9px; bottom:0;
+      width:18px; height:18px; border-radius:50%;
+      background:radial-gradient(circle, rgba(238,238,238,.7) 0%, rgba(200,200,210,.28) 45%, rgba(200,200,210,0) 75%);
+      filter:blur(2px);
+      opacity:0;
+      animation:smokeRise 2.4s ease-out forwards;
+      pointer-events:none;
+    }
+    @keyframes smokeRise {
+      0%   { opacity:0; transform:translate(0,0) scale(.35); }
+      15%  { opacity:.7; }
+      100% { opacity:0; transform:translate(var(--dx, 0px), -105px) scale(1.9) rotate(var(--rot, 0deg)); }
+    }
+
     .letter {
       margin-top:10px; padding:26px 28px; border-radius:20px;
       background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,180,220,.04));
@@ -140,6 +204,23 @@
     .letter.open { max-height:460px; opacity:1; margin-top:24px; }
     .letter .sign { display:block; margin-top:16px; text-align:right; font-family:'Great Vibes', cursive; font-size:28px; color:#ffd0e6; }
     .hint { margin-top:14px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#b193a5; opacity:.85; }
+    #cakeHint { transition: opacity .5s ease; }
+
+    .wish {
+      margin:14px auto 0;
+      max-width:460px;
+      font-family:'Playfair Display', serif;
+      font-size:clamp(15px, 3.4vw, 19px);
+      line-height:1.6;
+      color:#ffd9ea;
+      text-shadow:0 0 22px rgba(255,110,175,.5);
+      opacity:0;
+      transform:translateY(10px);
+      transition:opacity .9s ease, transform .9s ease;
+      pointer-events:none;
+    }
+    .wish.show { opacity:1; transform:translateY(0); }
+
     .heart { position:fixed; bottom:-40px; font-size:18px; z-index:2; pointer-events:none; animation:rise linear forwards; opacity:.9; filter:drop-shadow(0 0 8px rgba(255,120,180,.5)); }
     @keyframes rise {
       0% { transform:translateY(0) scale(.7) rotate(-8deg); opacity:0; }
@@ -147,7 +228,7 @@
       100% { transform:translateY(-115vh) scale(1.2) rotate(18deg); opacity:0; }
     }
     .music-btn {
-      position:fixed; right:18px; bottom:18px; z-index:10;
+      position:fixed; right:18px; bottom:18px; z-index:20;
       width:46px; height:46px; border-radius:50%;
       border:1px solid rgba(255,190,220,.4);
       background:rgba(30,10,30,.55); color:#ffd5e8;
@@ -160,6 +241,20 @@
     .music-btn:hover { transform:scale(1.08); background:rgba(60,20,55,.7); }
     .music-btn.playing { animation:pulse 1.6s ease-in-out infinite; }
     @keyframes pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,120,180,.4), 0 8px 28px rgba(255,80,150,.25); } 50% { box-shadow:0 0 0 12px rgba(255,120,180,0), 0 8px 28px rgba(255,80,150,.25); } }
+
+    @media (max-width: 480px) {
+      main { padding:20px 16px; }
+      .cake { width:176px; height:146px; margin-bottom:12px; }
+      .cake .plate { width:186px; }
+      .cake .layer.top { width:100px; height:40px; bottom:50px; }
+      .cake .layer.bottom { width:140px; height:50px; bottom:12px; }
+      .cake .icing { width:102px; bottom:78px; }
+      .cake .candle { bottom:94px; height:32px; }
+      .cake .flame { bottom:125px; width:15px; height:25px; }
+      .cake .smoke { bottom:130px; }
+      p.sub { font-size:13.5px; }
+      .btn { padding:12px 26px; font-size:13px; }
+    }
   </style>
 </head>
 <body>
@@ -183,6 +278,7 @@
     <section class="screen hidden" id="screen2">
       <div class="eyebrow">Selamat ulang tahun</div>
       <h1>Yang ke-<span id="age">18</span> tahun</h1>
+
       <div class="cake" id="cake" title="Tiup lilinnya">
         <div class="plate"></div>
         <div class="layer top"></div>
@@ -190,8 +286,12 @@
         <div class="icing"></div>
         <div class="candle"></div>
         <div class="flame" id="flame"></div>
+        <div class="smoke" id="smoke"></div>
       </div>
-      <p class="sub" id="cakeHint">Klik kue buat tiup lilinnya 🕯️</p>
+
+      <p class="sub" id="cakeHint">Klik kue atau lilin buat tiup lilinnya 🕯️</p>
+      <p class="wish" id="wish">Yeay! Semoga semua harapanmu menjadi kenyataan ❤️</p>
+
       <div class="letter" id="letter">
         <p id="letterText"></p>
         <span class="sign" id="signature">— aku</span>
@@ -225,6 +325,8 @@
     const startBtn = document.getElementById('startBtn');
     const cake = document.getElementById('cake');
     const flame = document.getElementById('flame');
+    const smokeBox = document.getElementById('smoke');
+    const wish = document.getElementById('wish');
     const letter = document.getElementById('letter');
     const hint2 = document.getElementById('hint2');
     const cakeHint = document.getElementById('cakeHint');
@@ -232,6 +334,7 @@
     const musicBtn = document.getElementById('musicBtn');
 
     let lit = true, blown = false;
+    let audioCtx = null;
 
     const bokeh = document.getElementById('bokeh');
     for (let i = 0; i < 18; i++) {
@@ -261,6 +364,59 @@
     }
     musicBtn.addEventListener('click', toggleMusic);
 
+    /* suara angin meniup lilin */
+    function playBlowSound() {
+      try {
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const duration = 1.0;
+        const sampleRate = audioCtx.sampleRate;
+        const buffer = audioCtx.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < data.length; i++) {
+          const fade = 1 - i / data.length;
+          data[i] = (Math.random() * 2 - 1) * fade;
+        }
+
+        const src = audioCtx.createBufferSource();
+        src.buffer = buffer;
+
+        const filter = audioCtx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.value = 0.7;
+        filter.frequency.setValueAtTime(950, audioCtx.currentTime);
+        filter.frequency.exponentialRampToValueAtTime(260, audioCtx.currentTime + duration);
+
+        const gain = audioCtx.createGain();
+        gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.22, audioCtx.currentTime + 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        src.connect(filter);
+        filter.connect(gain);
+        gain.connect(audioCtx.destination);
+        src.start();
+        src.stop(audioCtx.currentTime + duration);
+      } catch (e) {}
+    }
+
+    function spawnSmoke() {
+      for (let i = 0; i < 12; i++) {
+        const puff = document.createElement('div');
+        puff.className = 'puff';
+        const size = 14 + Math.random() * 13;
+        puff.style.width = size + 'px';
+        puff.style.height = size + 'px';
+        puff.style.left = (-size / 2) + 'px';
+        puff.style.setProperty('--dx', (Math.random() * 44 - 22).toFixed(1) + 'px');
+        puff.style.setProperty('--rot', (Math.random() * 40 - 20).toFixed(0) + 'deg');
+        puff.style.animationDelay = (Math.random() * 0.35).toFixed(2) + 's';
+        smokeBox.appendChild(puff);
+        setTimeout(() => puff.remove(), 3200);
+      }
+    }
+
     startBtn.addEventListener('click', () => {
       if (bgm.paused) toggleMusic();
       screen1.classList.add('hidden');
@@ -273,16 +429,37 @@
     cake.addEventListener('click', () => {
       if (blown) return;
       blown = true;
-      flame.classList.add('out');
-      lit = false;
-      setTimeout(() => { flame.style.display = 'none'; }, 950);
-      window.dispatchEvent(new CustomEvent('extinguish'));
-      cakeHint.style.opacity = '0';
-      hint2.textContent = 'lilin ditiup ✦';
+
+      playBlowSound();
+
+      // 1. bergoyang kena angin
+      flame.classList.add('blowing');
+
+      // 2. mengecil dan padam
+      setTimeout(() => {
+        flame.classList.remove('blowing');
+        flame.classList.add('dying');
+      }, 500);
+
+      // 3. asap + partikel + efek
+      setTimeout(() => {
+        lit = false;
+        spawnSmoke();
+        window.dispatchEvent(new CustomEvent('extinguish'));
+        cakeHint.style.opacity = '0';
+        hint2.textContent = 'lilin ditiup ✦';
+      }, 1050);
+
+      // 4. pesan romantis fade-in
+      setTimeout(() => {
+        wish.classList.add('show');
+      }, 1250);
+
+      // 5. surat terbuka
       setTimeout(() => {
         letter.classList.add('open');
         spawnHearts(24);
-      }, 700);
+      }, 1500);
     });
 
     const canvas = document.getElementById('fx');
@@ -322,6 +499,7 @@
         setTimeout(() => el.remove(), (dur + 2) * 1000);
       }
     }
+
     let originX = 0, originY = 0;
     function updateOrigin() {
       const r = flame.getBoundingClientRect();
@@ -330,7 +508,14 @@
     }
     updateOrigin();
     addEventListener('resize', () => setTimeout(updateOrigin, 100));
-    setInterval(() => { if (lit) updateOrigin(); }, 800);
+    setInterval(() => {
+      if (lit) {
+        const r = flame.getBoundingClientRect();
+        originX = (r.left + r.width / 2) * devicePixelRatio;
+        originY = (r.top + r.height / 2) * devicePixelRatio;
+      }
+    }, 800);
+
     window.addEventListener('extinguish', () => {
       makeBurst(originX, originY, 110);
       makeBurst(0, 0, 60);
