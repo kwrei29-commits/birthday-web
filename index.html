@@ -119,10 +119,19 @@
       100% { transform:translateY(-110vh) scale(1.2); opacity:0; }
     }
 
-    main { position:relative; z-index:4; height:100%; display:grid; place-items:center; padding:28px; }
+    main {
+      position:relative; z-index:4;
+      height:100%; height:100dvh;
+      display:flex; align-items:center; justify-content:center;
+      padding:28px;
+      overflow-y:auto; overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;
+      overscroll-behavior:contain;
+    }
     .screen {
       position:relative; z-index:4;
       width:min(94vw, 600px); text-align:center;
+      margin:auto;
       isolation:isolate;
       transition:opacity .7s ease, transform .7s ease, filter .7s ease;
     }
@@ -137,7 +146,7 @@
     #screen2 { position:relative; z-index:4; overflow:hidden; isolation:isolate; }
     #screen2.hidden { position:absolute; z-index:1; }
 
-    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish {
+    .eyebrow, h1, h1 .name, p.sub, .btn, .letter, .hint, .ornament, .wish, .riddle-trigger {
       position:relative; z-index:6;
     }
 
@@ -283,7 +292,7 @@
 
     /* TEBAK-TEBAKAN TERSEMBUNYI */
     .riddle-trigger {
-      margin:18px auto 0;
+      margin:16px auto 0;
       display:none;
       align-items:center;
       gap:8px;
@@ -302,22 +311,39 @@
     .riddle-trigger.show { display:inline-flex; }
     .riddle-trigger:hover { background:rgba(255,120,180,.12); border-color:rgba(255,160,210,.65); transform:translateY(-2px); }
 
+    .riddle-backdrop {
+      position:fixed; inset:0; z-index:55;
+      background:rgba(8,3,10,.74);
+      backdrop-filter:blur(6px);
+      display:none;
+      opacity:0;
+      transition:opacity .35s ease;
+    }
+    .riddle-backdrop.show { display:block; opacity:1; }
     .riddle-panel {
-      margin:18px auto 0;
-      width:min(100%, 480px);
+      position:fixed; left:50%; top:50%; z-index:60;
+      width:min(92vw, 480px);
+      max-height:86vh; max-height:86dvh;
+      overflow-y:auto;
+      overscroll-behavior:contain;
+      -webkit-overflow-scrolling:touch;
       padding:22px 20px;
       border-radius:20px;
       text-align:left;
-      background:linear-gradient(160deg, rgba(255,255,255,.08), rgba(255,180,220,.04));
-      border:1px solid rgba(255,190,220,.24);
+      background:linear-gradient(160deg, rgba(48,22,44,.96), rgba(24,10,28,.97));
+      border:1px solid rgba(255,190,220,.28);
       backdrop-filter:blur(16px);
-      box-shadow:0 18px 55px rgba(0,0,0,.4);
+      box-shadow:0 24px 80px rgba(0,0,0,.6);
       display:none;
       opacity:0;
-      transform:translateY(10px);
-      transition:opacity .45s ease, transform .45s ease;
+      transform:translate(-50%,-50%) translateY(10px) scale(.97);
+      transition:opacity .35s ease, transform .35s ease;
     }
-    .riddle-panel.show { display:block; opacity:1; transform:translateY(0); }
+    .riddle-panel.show {
+      display:block;
+      opacity:1;
+      transform:translate(-50%,-50%) scale(1);
+    }
     .riddle-head {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
       margin-bottom:14px;
@@ -419,6 +445,8 @@
       p.sub { font-size:13.5px; }
       .btn { padding:12px 26px; font-size:13px; }
       .lock-card { padding:28px 20px; }
+      .riddle-panel { padding:18px 16px; }
+      .riddle-question { font-size:16.5px; }
     }
   </style>
 </head>
@@ -470,36 +498,37 @@
       <p class="sub" id="cakeHint">Klik kue atau lilin buat tiup lilinnya 🕯️</p>
       <p class="wish" id="wish">Yeay! Semoga semua harapanmu menjadi kenyataan ❤️</p>
 
+      <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
+
       <div class="letter" id="letter">
         <p id="letterText"></p>
         <span class="sign" id="signature">— aku</span>
       </div>
 
-      <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
-
-      <div class="riddle-panel" id="riddlePanel">
-        <div class="riddle-head">
-          <span class="riddle-label">Tebak-tebakan</span>
-          <button class="riddle-close" id="riddleClose" title="Tutup">✕</button>
-        </div>
-
-        <div id="riddleQuiz">
-          <div class="riddle-step" id="riddleStep"></div>
-          <div class="riddle-question" id="riddleQuestion"></div>
-          <div class="riddle-options" id="riddleOptions"></div>
-          <div class="riddle-feedback" id="riddleFeedback"></div>
-          <button class="riddle-next" id="riddleNext">Lanjut</button>
-        </div>
-
-        <div class="riddle-result" id="riddleResult">
-          <p id="riddleResultText"></p>
-          <span class="em">— 21.02.2025 ❤️</span>
-        </div>
-      </div>
-
       <div class="hint" id="hint2">tiup lilinnya dulu</div>
     </section>
   </main>
+
+  <div class="riddle-backdrop" id="riddleBackdrop"></div>
+  <div class="riddle-panel" id="riddlePanel" role="dialog" aria-modal="true" aria-label="Tebak-tebakan">
+    <div class="riddle-head">
+      <span class="riddle-label">Tebak-tebakan</span>
+      <button class="riddle-close" id="riddleClose" title="Tutup">✕</button>
+    </div>
+
+    <div id="riddleQuiz">
+      <div class="riddle-step" id="riddleStep"></div>
+      <div class="riddle-question" id="riddleQuestion"></div>
+      <div class="riddle-options" id="riddleOptions"></div>
+      <div class="riddle-feedback" id="riddleFeedback"></div>
+      <button class="riddle-next" id="riddleNext">Lanjut</button>
+    </div>
+
+    <div class="riddle-result" id="riddleResult">
+      <p id="riddleResultText"></p>
+      <span class="em">— 21.02.2025 ❤️</span>
+    </div>
+  </div>
 
   <button class="music-btn" id="musicBtn" title="Musik">♪</button>
   <audio id="bgm" loop preload="auto">
@@ -696,7 +725,7 @@
 
       setTimeout(() => {
         riddleTrigger.classList.add('show');
-      }, 1900);
+      }, 1700);
     });
 
     /* ===== TEBAK-TEBAKAN ===== */
@@ -733,6 +762,7 @@
     function renderRiddle() {
       const item = RIDDLES[riddleIndex];
       riddleLocked = false;
+      riddlePanel.scrollTop = 0;
       riddleStep.textContent = `Tebakan ${riddleIndex + 1} / ${RIDDLES.length}`;
       riddleQuestion.textContent = item.question;
       riddleFeedback.textContent = '';
@@ -766,13 +796,25 @@
       });
     }
 
-    riddleTrigger.addEventListener('click', () => {
-      riddlePanel.classList.add('show');
-      renderRiddle();
-    });
+    const riddleBackdrop = document.getElementById('riddleBackdrop');
 
-    riddleClose.addEventListener('click', () => {
+    function openRiddle() {
+      riddlePanel.classList.add('show');
+      riddleBackdrop.classList.add('show');
+      riddlePanel.scrollTop = 0;
+      renderRiddle();
+    }
+
+    function closeRiddle() {
       riddlePanel.classList.remove('show');
+      riddleBackdrop.classList.remove('show');
+    }
+
+    riddleTrigger.addEventListener('click', openRiddle);
+    riddleClose.addEventListener('click', closeRiddle);
+    riddleBackdrop.addEventListener('click', closeRiddle);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && riddlePanel.classList.contains('show')) closeRiddle();
     });
 
     riddleNext.addEventListener('click', () => {
@@ -781,6 +823,7 @@
         riddleQuiz.style.display = 'none';
         riddleResult.classList.add('show');
         riddleResultText.textContent = "Kamu berhasil nebak semuanya. Hadiahnya... aku, dan semua hari setelah 21 Februari 2025.";
+        riddlePanel.scrollTop = 0;
         spawnHearts(26);
       } else {
         renderRiddle();
