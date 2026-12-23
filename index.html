@@ -144,7 +144,7 @@
       width:min(94vw, 600px); text-align:center;
       margin:auto;
       isolation:isolate;
-      transition:opacity .7s ease, transform .7s ease, filter .7s ease;
+      transition:opacity .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1), filter .6s cubic-bezier(.22,.61,.36,1);
     }
     .screen.hidden {
       opacity:0; visibility:hidden;
@@ -296,13 +296,23 @@
       background:linear-gradient(160deg, rgba(255,255,255,.07), rgba(255,180,220,.04));
       border:1px solid rgba(255,190,220,.22);
       backdrop-filter:blur(16px);
-      text-align:left; font-size:14.5px; line-height:1.95; color:#f0e3ea;
+      text-align:left;
+      font-size:clamp(14px, 3.4vw, 15.5px);
+      line-height:1.8;
+      letter-spacing:.012em;
+      color:#f0e3ea;
+      text-wrap:pretty;
       max-height:0; opacity:0; overflow:hidden;
-      transition:max-height .9s ease, opacity .9s ease, margin .9s ease, padding .9s ease;
+      transition:max-height 1s cubic-bezier(.22,.61,.36,1), opacity .8s ease, margin .8s ease, padding .8s ease;
       box-shadow:0 20px 60px rgba(0,0,0,.35);
     }
-    .letter.open { max-height:760px; opacity:1; margin-top:24px; }
-    .letter .sign { display:block; margin-top:16px; text-align:right; font-family:'Great Vibes', cursive; font-size:28px; color:#ffd0e6; }
+    .letter.open { max-height:2000px; opacity:1; margin-top:24px; }
+    .letter.open #letterText { animation: letterTextIn .9s cubic-bezier(.22,.61,.36,1) both; }
+    @keyframes letterTextIn {
+      from { opacity:0; transform:translateY(8px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .letter .sign { display:block; margin-top:18px; text-align:right; font-family:'Great Vibes', cursive; font-size:30px; line-height:1; color:#ffd0e6; }
     .hint { margin-top:14px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#b193a5; opacity:.85; }
     #cakeHint { transition: opacity .5s ease; }
 
@@ -685,6 +695,17 @@
     }
     @media (max-width: 720px), (max-height: 480px) {
       #screen2.blown { padding-bottom:72px; }
+    }
+
+    .btn:active { transform: translateY(1px) scale(.99); }
+
+    /* Hormati pengguna yang memilih mengurangi gerakan. */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+      }
     }
   </style>
 </head>
