@@ -307,7 +307,12 @@
       box-shadow:0 20px 60px rgba(0,0,0,.35);
     }
     .letter.open { max-height:2000px; opacity:1; margin-top:24px; }
-    .letter.open #letterText { animation: letterTextIn .9s cubic-bezier(.22,.61,.36,1) both; }
+    #letterText .word { display:inline-block; opacity:0; animation: letterWordIn .5s cubic-bezier(.22,.61,.36,1) forwards; }
+    @keyframes letterWordIn {
+      from { opacity:0; transform:translateY(4px); }
+      to { opacity:1; transform:translateY(0); }
+    }
+    .letter.open .sign { animation: letterTextIn .7s ease 1.3s both; }
     @keyframes letterTextIn {
       from { opacity:0; transform:translateY(8px); }
       to { opacity:1; transform:translateY(0); }
@@ -846,6 +851,24 @@
     document.getElementById('girlName').textContent = CONFIG.name;
     document.getElementById('age').textContent = CONFIG.age;
     document.getElementById('letterText').textContent = CONFIG.letter;
+
+    // Munculkan surat kata per kata saat dibuka (dilewati jika reduced motion).
+    function revealLetter() {
+      const el = document.getElementById('letterText');
+      const words = String(CONFIG.letter || '').split(/\s+/).filter(Boolean);
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce || words.length === 0) { el.textContent = CONFIG.letter; return; }
+      el.textContent = '';
+      const step = 1400 / words.length;
+      words.forEach((word, i) => {
+        const span = document.createElement('span');
+        span.className = 'word';
+        span.textContent = word;
+        span.style.animationDelay = Math.round(i * step) + 'ms';
+        el.appendChild(span);
+        if (i < words.length - 1) el.appendChild(document.createTextNode(' '));
+      });
+    }
     document.getElementById('signature').textContent = CONFIG.signature;
 
     (function renderDaysTogether() {
@@ -1052,6 +1075,7 @@
       setTimeout(() => {
         screen2.classList.add('blown');
         letter.classList.add('open');
+        revealLetter();
         spawnHearts(24);
       }, 1500);
 
