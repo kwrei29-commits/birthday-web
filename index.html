@@ -540,7 +540,12 @@
       padding:6px 4px 10px;
     }
     .polaroid-grid.single {
-      grid-template-columns:minmax(0, 300px);
+      grid-template-columns:minmax(0, 320px);
+      justify-content:center;
+      padding:10px 4px 14px;
+    }
+    .polaroid-grid.double {
+      grid-template-columns:repeat(2, minmax(0, 250px));
       justify-content:center;
       padding:10px 4px 14px;
     }
@@ -572,7 +577,7 @@
     .polaroid-photo {
       display:block;
       width:100%;
-      aspect-ratio:1 / 1;
+      aspect-ratio:4 / 3;
       overflow:hidden;
       border-radius:2px;
       background:#2a1424;
@@ -846,6 +851,7 @@
        contoh: { src: "foto/01.jpg", caption: "..." } */
     const POLAROIDS = [
       { src: "foto/WhatsApp-Foto-06.jpg", caption: "Pas sidang PKL kita" },
+      { src: "foto/WhatsApp-Foto-13.jpg", caption: "Sama adek tersayang", position: "60% center" },
     ];
 
     document.getElementById('girlName').textContent = CONFIG.name;
@@ -1191,6 +1197,7 @@
 
     function renderPolaroids() {
       if (POLAROIDS.length === 1) polaroidGrid.classList.add('single');
+      else if (POLAROIDS.length === 2) polaroidGrid.classList.add('double');
       POLAROIDS.forEach((item, i) => {
         const card = document.createElement('button');
         card.type = 'button';
@@ -1204,6 +1211,7 @@
         const img = document.createElement('img');
         img.src = item.src;
         img.alt = item.caption;
+        if (item.position) img.style.objectPosition = item.position;
         img.loading = 'lazy';
         img.addEventListener('error', () => {
           img.remove();
