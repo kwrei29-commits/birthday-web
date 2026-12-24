@@ -1,0 +1,32 @@
+{
+  "name": "Selamat Ulang Tahun, Seyla",
+  "short_name": "Untuk Seyla",
+  "description": "Kejutan ulang tahun kecil: kue, surat, tebak-tebakan, dan polaroid kenangan.",
+  "lang": "id",
+  "dir": "ltr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a0510",
+  "theme_color": "#0a0510",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
