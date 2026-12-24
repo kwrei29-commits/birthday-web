@@ -684,6 +684,7 @@
       font-variant-numeric:tabular-nums;
     }
     .polaroid-lightbox { touch-action:pan-y; }
+    #screen2Title:focus, .riddle-panel:focus, .polaroid-panel:focus, .polaroid-lightbox:focus { outline:none; }
     .polaroid-lightbox.missing img { display:none; }
     .polaroid-lightbox.missing .polaroid-lightbox-inner::before {
       content:"💗";
@@ -812,7 +813,7 @@
 
     <section class="screen hidden" id="screen2">
       <div class="eyebrow">Selamat ulang tahun</div>
-      <h1>Yang ke-<span id="age">18</span> tahun</h1>
+      <h1 id="screen2Title" tabindex="-1">Yang ke-<span id="age">18</span> tahun</h1>
       <p class="days-together" id="daysTogether"></p>
 
       <div class="cake" id="cake" role="button" tabindex="0" aria-label="Tiup lilin" title="Tiup lilinnya">
@@ -844,7 +845,7 @@
   </main>
 
   <div class="riddle-backdrop" id="riddleBackdrop" aria-hidden="true"></div>
-  <div class="riddle-panel" id="riddlePanel" role="dialog" aria-modal="true" aria-label="Tebak-tebakan">
+  <div class="riddle-panel" id="riddlePanel" role="dialog" aria-modal="true" aria-label="Tebak-tebakan" tabindex="-1">
     <div class="riddle-head">
       <span class="riddle-label">Tebak-tebakan</span>
       <button class="riddle-close" id="riddleClose" title="Tutup">✕</button>
@@ -867,7 +868,7 @@
   </div>
 
   <div class="polaroid-backdrop" id="polaroidBackdrop" aria-hidden="true"></div>
-  <div class="polaroid-panel" id="polaroidPanel" role="dialog" aria-modal="true" aria-label="Polaroid Kita">
+  <div class="polaroid-panel" id="polaroidPanel" role="dialog" aria-modal="true" aria-label="Polaroid Kita" tabindex="-1">
     <div class="polaroid-head">
       <div>
         <div class="polaroid-title">Polaroid Kita</div>
@@ -878,7 +879,7 @@
     <div class="polaroid-grid" id="polaroidGrid"></div>
   </div>
 
-  <div class="polaroid-lightbox" id="polaroidLightbox" role="dialog" aria-modal="true" aria-label="Lihat foto">
+  <div class="polaroid-lightbox" id="polaroidLightbox" role="dialog" aria-modal="true" aria-label="Lihat foto" tabindex="-1">
     <div class="polaroid-lightbox-inner">
       <img id="polaroidLightboxImg" alt="" />
       <p id="polaroidLightboxCaption"></p>
@@ -964,6 +965,7 @@
       if (lockInput.value.trim() === PASSWORD) {
         lockError.textContent = '';
         lock.classList.add('hidden');
+        setTimeout(() => { if (startBtn) startBtn.focus({ preventScroll: true }); }, 50);
       } else {
         lockError.textContent = 'Kata kunci salah. Coba lagi ya.';
         lockCard.classList.remove('shake');
@@ -1066,7 +1068,10 @@
           playing.then(() => syncMusicBtn())
             .catch(() => { clearInterval(fadeTimer); bgm.volume = MUSIC_VOLUME; syncMusicBtn(); });
         }
-      } else if (!musicStopping) {
+      } else if (musicStopping) {
+        musicStopping = false;
+        fadeVolume(MUSIC_VOLUME, 220);
+      } else {
         musicStopping = true;
         fadeVolume(0, 220, () => {
           musicStopping = false;
@@ -1168,6 +1173,8 @@
         clearFx();
         document.querySelector('main').scrollTop = 0;
         screen2.classList.remove('hidden');
+        const title = document.getElementById('screen2Title');
+        if (title) title.focus({ preventScroll: true });
         spawnHearts(14);
       }, 350);
     });
@@ -1291,6 +1298,7 @@
     const riddleBackdrop = document.getElementById('riddleBackdrop');
 
     function openRiddle() {
+      riddleReturnFocus = document.activeElement;
       riddlePanel.classList.add('show');
       riddleBackdrop.classList.add('show');
       riddlePanel.scrollTop = 0;
@@ -1299,17 +1307,56 @@
       if (riddleIndex < RIDDLES.length && riddleOptions.children.length === 0) {
         renderRiddle();
       }
+      riddlePanel.focus({ preventScroll: true });
     }
 
     function closeRiddle() {
+      const wasOpen = riddlePanel.classList.contains('show');
       riddlePanel.classList.remove('show');
       riddleBackdrop.classList.remove('show');
+      if (wasOpen && riddleReturnFocus && riddleReturnFocus.isConnected && riddleReturnFocus.getClientRects().length) {
+        riddleReturnFocus.focus({ preventScroll: true });
+      }
+      riddleReturnFocus = null;
     }
 
     riddleTrigger.addEventListener('click', openRiddle);
     riddleClose.addEventListener('click', closeRiddle);
     riddleBackdrop.addEventListener('click', closeRiddle);
+    function getFocusable(root) {
+      return Array.from(root.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter((el) => !el.disabled && el.getClientRects().length > 0);
+    }
+
+    function activeModal() {
+      if (polaroidLightbox.classList.contains('show')) return polaroidLightbox;
+      if (riddlePanel.classList.contains('show')) return riddlePanel;
+      if (polaroidPanel.classList.contains('show')) return polaroidPanel;
+      return null;
+    }
+
+    let riddleReturnFocus = null;
+    let polaroidReturnFocus = null;
+    let lightboxReturnFocus = null;
+
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const dialog = activeModal();
+        if (!dialog) return;
+        const items = getFocusable(dialog);
+        if (!items.length) { e.preventDefault(); dialog.focus({ preventScroll: true }); return; }
+        const active = document.activeElement;
+        if (!dialog.contains(active)) {
+          e.preventDefault();
+          (e.shiftKey ? items[items.length - 1] : items[0]).focus();
+          return;
+        }
+        const idx = items.indexOf(active);
+        if (idx === -1) { e.preventDefault(); items[0].focus(); return; }
+        if (e.shiftKey && idx === 0) { e.preventDefault(); items[items.length - 1].focus(); }
+        else if (!e.shiftKey && idx === items.length - 1) { e.preventDefault(); items[0].focus(); }
+        return;
+      }
       if (polaroidLightbox.classList.contains('show')) {
         if (e.key === 'Escape') { closeLightbox(); return; }
         if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
@@ -1391,12 +1438,19 @@
     }
 
     function openLightbox(item) {
+      lightboxReturnFocus = document.activeElement;
       const idx = POLAROIDS.indexOf(item);
       showLightbox(idx >= 0 ? idx : 0);
+      polaroidLightbox.focus({ preventScroll: true });
     }
 
-    function closeLightbox() {
+    function closeLightbox(restoreFocus = true) {
+      const wasOpen = polaroidLightbox.classList.contains('show');
       polaroidLightbox.classList.remove('show');
+      if (restoreFocus && wasOpen && lightboxReturnFocus && lightboxReturnFocus.isConnected && lightboxReturnFocus.getClientRects().length) {
+        lightboxReturnFocus.focus({ preventScroll: true });
+      }
+      lightboxReturnFocus = null;
     }
 
     function stepLightbox(delta) {
@@ -1427,15 +1481,22 @@
 
     function openPolaroid() {
       closeRiddle();
+      polaroidReturnFocus = document.activeElement;
       polaroidPanel.classList.add('show');
       polaroidBackdrop.classList.add('show');
       polaroidPanel.scrollTop = 0;
+      polaroidPanel.focus({ preventScroll: true });
     }
 
     function closePolaroid() {
+      const wasOpen = polaroidPanel.classList.contains('show');
       polaroidPanel.classList.remove('show');
       polaroidBackdrop.classList.remove('show');
-      closeLightbox();
+      closeLightbox(false);
+      if (wasOpen && polaroidReturnFocus && polaroidReturnFocus.isConnected && polaroidReturnFocus.getClientRects().length) {
+        polaroidReturnFocus.focus({ preventScroll: true });
+      }
+      polaroidReturnFocus = null;
     }
 
     polaroidTrigger.addEventListener('click', openPolaroid);
