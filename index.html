@@ -659,6 +659,31 @@
       font-size:20px;
       color:#ffe2ef;
     }
+    .lightbox-controls {
+      display:none;
+      align-items:center;
+      justify-content:center;
+      gap:14px;
+      margin-top:12px;
+      cursor:default;
+    }
+    .polaroid-lightbox.has-nav .lightbox-controls { display:flex; }
+    .lightbox-nav {
+      width:38px; height:38px; border-radius:50%;
+      border:1px solid rgba(255,190,220,.4);
+      background:rgba(30,10,30,.55); color:#ffd5e8;
+      display:grid; place-items:center;
+      font-size:24px; line-height:1; padding-bottom:3px;
+      cursor:pointer;
+      backdrop-filter:blur(10px);
+      transition:transform .2s ease, background .2s ease;
+    }
+    .lightbox-nav:hover { background:rgba(60,20,55,.75); transform:scale(1.08); }
+    .lightbox-count {
+      font-size:11.5px; letter-spacing:.16em; color:#d9b6c7;
+      font-variant-numeric:tabular-nums;
+    }
+    .polaroid-lightbox { touch-action:pan-y; }
     .polaroid-lightbox.missing img { display:none; }
     .polaroid-lightbox.missing .polaroid-lightbox-inner::before {
       content:"💗";
@@ -677,6 +702,17 @@
       position:fixed; bottom:-40px; font-size:18px; z-index:2; pointer-events:none;
       animation:rise linear forwards; opacity:.9;
       filter:drop-shadow(0 0 8px rgba(255,120,180,.5));
+    }
+    .tap-heart {
+      position:fixed; z-index:12; pointer-events:none;
+      line-height:1;
+      filter:drop-shadow(0 0 8px rgba(255,120,180,.45));
+      animation:tapRise .9s ease-out forwards;
+    }
+    @keyframes tapRise {
+      0% { transform:translate(-50%, -50%) scale(.6); opacity:0; }
+      18% { opacity:.95; }
+      100% { transform:translate(-50%, calc(-50% - 84px)) scale(1.12) rotate(12deg); opacity:0; }
     }
     @keyframes rise {
       0% { transform:translateY(0) scale(.7) rotate(-8deg); opacity:0; }
@@ -846,6 +882,11 @@
     <div class="polaroid-lightbox-inner">
       <img id="polaroidLightboxImg" alt="" />
       <p id="polaroidLightboxCaption"></p>
+      <div class="lightbox-controls" id="lightboxControls">
+        <button class="lightbox-nav" id="polaroidPrev" type="button" aria-label="Foto sebelumnya">‹</button>
+        <span class="lightbox-count" id="polaroidLightboxCount"></span>
+        <button class="lightbox-nav" id="polaroidNext" type="button" aria-label="Foto berikutnya">›</button>
+      </div>
     </div>
   </div>
 
@@ -967,6 +1008,10 @@
     const polaroidLightbox = document.getElementById('polaroidLightbox');
     const polaroidLightboxImg = document.getElementById('polaroidLightboxImg');
     const polaroidLightboxCaption = document.getElementById('polaroidLightboxCaption');
+    const polaroidLightboxCount = document.getElementById('polaroidLightboxCount');
+    const polaroidPrev = document.getElementById('polaroidPrev');
+    const polaroidNext = document.getElementById('polaroidNext');
+    const lightboxControls = document.getElementById('lightboxControls');
 
     let activeSection = 1;
     let lit = false;
@@ -986,21 +1031,73 @@
       bokeh.appendChild(s);
     }
 
+    const MUSIC_VOLUME = 0.55;
+    const MUSIC_TIME_KEY = 'birthday-music-time';
+    let fadeTimer = 0;
+    let musicStopping = false;
+    let lastTimeSaved = 0;
+
     function syncMusicBtn() {
       const on = !bgm.paused && !bgm.ended;
       musicBtn.classList.toggle('playing', on);
       musicBtn.textContent = on ? '♫' : '♪';
       musicBtn.setAttribute('aria-label', on ? 'Jeda musik' : 'Putar musik');
     }
+    function fadeVolume(to, ms, done) {
+      clearInterval(fadeTimer);
+      const from = bgm.volume;
+      const start = performance.now();
+      fadeTimer = setInterval(() => {
+        const p = Math.min(1, (performance.now() - start) / ms);
+        bgm.volume = Math.max(0, Math.min(1, from + (to - from) * p));
+        if (p >= 1) {
+          clearInterval(fadeTimer);
+          if (done) done();
+        }
+      }, 20);
+    }
     function toggleMusic() {
       if (bgm.paused) {
-        bgm.volume = 0.55;
-        bgm.play().then(syncMusicBtn).catch(syncMusicBtn);
-      } else {
-        bgm.pause();
-        syncMusicBtn();
+        musicStopping = false;
+        bgm.volume = 0;
+        const playing = bgm.play();
+        fadeVolume(MUSIC_VOLUME, 400);
+        if (playing && playing.then) {
+          playing.then(() => syncMusicBtn())
+            .catch(() => { clearInterval(fadeTimer); bgm.volume = MUSIC_VOLUME; syncMusicBtn(); });
+        }
+      } else if (!musicStopping) {
+        musicStopping = true;
+        fadeVolume(0, 220, () => {
+          musicStopping = false;
+          bgm.pause();
+          bgm.volume = MUSIC_VOLUME;
+          syncMusicBtn();
+        });
       }
     }
+    function saveMusicTime() {
+      try { localStorage.setItem(MUSIC_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+    }
+    function restoreMusicTime() {
+      try {
+        const saved = parseFloat(localStorage.getItem(MUSIC_TIME_KEY));
+        if (Number.isFinite(saved) && saved > 1 && (!Number.isFinite(bgm.duration) || saved < bgm.duration - 1)) {
+          bgm.currentTime = saved;
+        }
+      } catch (e) {}
+    }
+    if (bgm.readyState >= 1) restoreMusicTime();
+    else bgm.addEventListener('loadedmetadata', restoreMusicTime, { once: true });
+    bgm.addEventListener('timeupdate', () => {
+      const now = Date.now();
+      if (now - lastTimeSaved < 1000) return;
+      lastTimeSaved = now;
+      saveMusicTime();
+    });
+    addEventListener('pagehide', saveMusicTime);
+    addEventListener('beforeunload', saveMusicTime);
+
     bgm.addEventListener('play', syncMusicBtn);
     bgm.addEventListener('pause', syncMusicBtn);
     bgm.addEventListener('ended', syncMusicBtn);
@@ -1213,8 +1310,12 @@
     riddleClose.addEventListener('click', closeRiddle);
     riddleBackdrop.addEventListener('click', closeRiddle);
     document.addEventListener('keydown', (e) => {
+      if (polaroidLightbox.classList.contains('show')) {
+        if (e.key === 'Escape') { closeLightbox(); return; }
+        if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
+        if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+      }
       if (e.key !== 'Escape') return;
-      if (polaroidLightbox.classList.contains('show')) { closeLightbox(); return; }
       if (polaroidPanel.classList.contains('show')) closePolaroid();
       if (riddlePanel.classList.contains('show')) closeRiddle();
     });
@@ -1226,6 +1327,7 @@
       if (POLAROIDS.length === 1) polaroidGrid.classList.add('single');
       else if (POLAROIDS.length === 2) polaroidGrid.classList.add('double');
       else if (POLAROIDS.length === 3) polaroidGrid.classList.add('triple');
+      if (POLAROIDS.length > 1) polaroidLightbox.classList.add('has-nav');
       POLAROIDS.forEach((item, i) => {
         const card = document.createElement('button');
         card.type = 'button';
@@ -1259,7 +1361,15 @@
     }
     renderPolaroids();
 
-    function openLightbox(item) {
+    let lightboxIndex = 0;
+    let suppressLightboxClick = false;
+    let lightboxTouch = null;
+
+    function showLightbox(i) {
+      const n = POLAROIDS.length;
+      if (!n) return;
+      lightboxIndex = ((i % n) + n) % n;
+      const item = POLAROIDS[lightboxIndex];
       polaroidLightbox.classList.remove('missing');
       polaroidLightboxImg.style.visibility = 'hidden';
       polaroidLightboxImg.onload = () => {
@@ -1276,12 +1386,44 @@
         polaroidLightboxImg.style.visibility = 'visible';
       }
       polaroidLightboxCaption.textContent = item.caption;
+      polaroidLightboxCount.textContent = `${lightboxIndex + 1} / ${n}`;
       polaroidLightbox.classList.add('show');
+    }
+
+    function openLightbox(item) {
+      const idx = POLAROIDS.indexOf(item);
+      showLightbox(idx >= 0 ? idx : 0);
     }
 
     function closeLightbox() {
       polaroidLightbox.classList.remove('show');
     }
+
+    function stepLightbox(delta) {
+      if (POLAROIDS.length < 2) return;
+      showLightbox(lightboxIndex + delta);
+    }
+
+    polaroidPrev.addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(-1); });
+    polaroidNext.addEventListener('click', (e) => { e.stopPropagation(); stepLightbox(1); });
+    lightboxControls.addEventListener('click', (e) => e.stopPropagation());
+
+    polaroidLightbox.addEventListener('touchstart', (e) => {
+      if (e.touches.length !== 1) return;
+      lightboxTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY, t: Date.now() };
+    }, { passive: true });
+    polaroidLightbox.addEventListener('touchend', (e) => {
+      if (!lightboxTouch) return;
+      const touch = e.changedTouches[0];
+      const dx = touch.clientX - lightboxTouch.x;
+      const dy = touch.clientY - lightboxTouch.y;
+      lightboxTouch = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+        stepLightbox(dx < 0 ? 1 : -1);
+        suppressLightboxClick = true;
+        setTimeout(() => { suppressLightboxClick = false; }, 400);
+      }
+    }, { passive: true });
 
     function openPolaroid() {
       closeRiddle();
@@ -1299,7 +1441,10 @@
     polaroidTrigger.addEventListener('click', openPolaroid);
     polaroidClose.addEventListener('click', closePolaroid);
     polaroidBackdrop.addEventListener('click', closePolaroid);
-    polaroidLightbox.addEventListener('click', closeLightbox);
+    polaroidLightbox.addEventListener('click', () => {
+      if (suppressLightboxClick) return;
+      closeLightbox();
+    });
 
     riddleNext.addEventListener('click', () => {
       if (!riddleNext.classList.contains('show')) return;
@@ -1373,6 +1518,30 @@
         setTimeout(() => el.remove(), (dur + 2) * 1000);
       }
     }
+
+    function spawnTapHearts(x, y) {
+      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (reduce) return;
+      const emojis = ['💗','💖','✨','🤍','💕'];
+      for (let i = 0; i < 3; i++) {
+        const el = document.createElement('div');
+        el.className = 'tap-heart';
+        el.setAttribute('aria-hidden', 'true');
+        el.textContent = emojis[(Math.random() * emojis.length) | 0];
+        el.style.left = (x + (Math.random() * 26 - 13)) + 'px';
+        el.style.top = (y + (Math.random() * 16 - 8)) + 'px';
+        el.style.fontSize = (13 + Math.random() * 10) + 'px';
+        el.style.animationDelay = (i * 55) + 'ms';
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1300);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      if (lock && !lock.classList.contains('hidden')) return;
+      if (e.target.closest('button, input, a, form, [role="button"], .riddle-panel, .polaroid-panel, .polaroid-lightbox, .riddle-backdrop, .polaroid-backdrop, .letter')) return;
+      spawnTapHearts(e.clientX, e.clientY);
+    });
 
     let originX = 0, originY = 0;
     function updateOrigin() {
