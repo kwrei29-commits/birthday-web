@@ -539,6 +539,11 @@
       gap:20px;
       padding:6px 4px 10px;
     }
+    .polaroid-grid.single {
+      grid-template-columns:minmax(0, 300px);
+      justify-content:center;
+      padding:10px 4px 14px;
+    }
     .polaroid {
       --tilt:-2deg;
       appearance:none;
@@ -840,12 +845,7 @@
        taruh file foto di folder "foto/" lalu ganti src-nya,
        contoh: { src: "foto/01.jpg", caption: "..." } */
     const POLAROIDS = [
-      { src: "foto/01.svg", caption: "Awal kita — 21.02.2025" },
-      { src: "foto/02.svg", caption: "Ketawa paling receh" },
-      { src: "foto/03.svg", caption: "Jalan sore itu" },
-      { src: "foto/04.svg", caption: "Kamu yang paling cantik" },
-      { src: "foto/05.svg", caption: "Hari biasa jadi spesial" },
-      { src: "foto/06.svg", caption: "Sampai tahun depan, ya" },
+      { src: "foto/WhatsApp-Foto-06.jpg", caption: "Hari biasa jadi spesial" },
     ];
 
     document.getElementById('girlName').textContent = CONFIG.name;
@@ -1190,6 +1190,7 @@
     const POLAROID_TILTS = [-3, 2.2, -1.5, 2.8, -2.2, 1.6];
 
     function renderPolaroids() {
+      if (POLAROIDS.length === 1) polaroidGrid.classList.add('single');
       POLAROIDS.forEach((item, i) => {
         const card = document.createElement('button');
         card.type = 'button';
