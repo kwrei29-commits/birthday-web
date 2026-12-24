@@ -737,7 +737,7 @@
       12% { opacity:1; }
       100% { transform:translateY(-115vh) scale(1.2) rotate(18deg); opacity:0; }
     }
-    .music-btn {
+    .music-btn, .share-btn {
       position:fixed; z-index:20;
       right:calc(18px + env(safe-area-inset-right, 0px));
       bottom:calc(18px + env(safe-area-inset-bottom, 0px));
@@ -750,8 +750,28 @@
       transition:transform .25s ease, background .25s ease;
       font-size:17px;
     }
-    .music-btn:hover { transform:scale(1.08); background:rgba(60,20,55,.7); }
+    .share-btn {
+      right:calc(74px + env(safe-area-inset-right, 0px));
+      font-size:18px;
+      padding-bottom:2px;
+    }
+    .music-btn:hover, .share-btn:hover { transform:scale(1.08); background:rgba(60,20,55,.7); }
     .music-btn.playing { animation:pulse 1.6s ease-in-out infinite; }
+    .share-toast {
+      position:fixed; left:50%; z-index:30;
+      bottom:calc(78px + env(safe-area-inset-bottom, 0px));
+      transform:translate(-50%, 8px);
+      padding:9px 16px; border-radius:999px;
+      background:rgba(30,10,30,.88);
+      border:1px solid rgba(255,190,220,.35);
+      color:#ffe2ef;
+      font-size:12.5px; letter-spacing:.02em; white-space:nowrap;
+      backdrop-filter:blur(10px);
+      box-shadow:0 10px 30px rgba(0,0,0,.4);
+      opacity:0; pointer-events:none;
+      transition:opacity .25s ease, transform .25s ease;
+    }
+    .share-toast.show { opacity:1; transform:translate(-50%, 0); }
     @keyframes pulse {
       0%,100% { box-shadow:0 0 0 0 rgba(255,120,180,.4), 0 8px 28px rgba(255,80,150,.25); }
       50% { box-shadow:0 0 0 12px rgba(255,120,180,0), 0 8px 28px rgba(255,80,150,.25); }
@@ -860,6 +880,7 @@
       <div class="hint" id="hint2">tiup lilinnya dulu</div>
     </section>
     <button class="music-btn" id="musicBtn" type="button" aria-label="Putar musik" title="Musik">♪</button>
+    <button class="share-btn" id="shareBtn" type="button" aria-label="Bagikan link ke WhatsApp" title="Bagikan ke WhatsApp">↗</button>
   </main>
 
   <div class="riddle-backdrop" id="riddleBackdrop" aria-hidden="true"></div>
@@ -912,6 +933,7 @@
   <audio id="bgm" loop preload="auto">
     <source src="romantic.mp3" type="audio/mpeg">
   </audio>
+  <div class="share-toast" id="shareToast" role="status" aria-live="polite"></div>
 
   <script>
     const CONFIG = {
@@ -1016,6 +1038,8 @@
     const cakeHint = document.getElementById('cakeHint');
     const bgm = document.getElementById('bgm');
     const musicBtn = document.getElementById('musicBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const shareToast = document.getElementById('shareToast');
 
     const riddleTrigger = document.getElementById('riddleTrigger');
     const riddlePanel = document.getElementById('riddlePanel');
@@ -1136,6 +1160,47 @@
     bgm.addEventListener('pause', syncMusicBtn);
     bgm.addEventListener('ended', syncMusicBtn);
     musicBtn.addEventListener('click', toggleMusic);
+
+    let shareToastTimer = 0;
+    function showShareToast(message) {
+      shareToast.textContent = message;
+      shareToast.classList.add('show');
+      clearTimeout(shareToastTimer);
+      shareToastTimer = setTimeout(() => shareToast.classList.remove('show'), 2400);
+    }
+    async function copyText(text) {
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          return true;
+        }
+      } catch (e) {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove();
+        return ok;
+      } catch (e) { return false; }
+    }
+    shareBtn.addEventListener('click', async () => {
+      const url = location.href.split('#')[0];
+      const text = 'Ada satu hal yang belum sempat aku bilang hari ini... buka ya 🎂 (kata kuncinya tanggal kita mulai)';
+      const msg = `${text}\n${url}`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      const win = window.open(waUrl, '_blank');
+      if (win) {
+        try { win.opener = null; } catch (e) {}
+        return;
+      }
+      const copied = await copyText(msg);
+      showShareToast(copied ? 'Pesan & link disalin ✓' : 'Salin link di address bar ya');
+    });
 
     function playBlowSound() {
       try {
