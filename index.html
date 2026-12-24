@@ -78,10 +78,9 @@
     }
     .lock-sub { font-size:13.5px; font-weight:300; color:#d9c2cf; margin-bottom:22px; }
     #lockForm { display:flex; flex-direction:column; gap:12px; }
-    .lock-field { position:relative; }
     #lockInput {
       width:100%;
-      padding:14px 44px;
+      padding:14px 16px;
       border-radius:14px;
       border:1px solid rgba(255,190,220,.25);
       background:rgba(20,8,20,.65);
@@ -95,22 +94,24 @@
     }
     #lockInput::placeholder { color:#a98ea0; letter-spacing:0; }
     #lockInput:focus { border-color:rgba(255,150,200,.65); box-shadow:0 0 0 4px rgba(255,120,180,.12); }
-    .lock-eye {
-      position:absolute; right:7px; top:50%; transform:translateY(-50%);
-      width:34px; height:34px; padding:0;
-      display:grid; place-items:center;
-      border-radius:50%; border:1px solid transparent;
-      background:transparent; color:#d9b6c7;
+    .lock-toggle {
+      align-self:center;
+      margin-top:-4px;
+      padding:2px 6px;
+      border:0; border-radius:4px;
+      background:transparent;
+      color:#d9b6c7;
+      font-family:'Inter', sans-serif;
+      font-size:12.5px;
+      letter-spacing:.02em;
+      text-decoration:underline;
+      text-underline-offset:3px;
       cursor:pointer;
-      transition:background .2s ease, color .2s ease;
+      transition:color .2s ease;
     }
-    .lock-eye:hover { background:rgba(255,150,200,.12); color:#ffd5e8; }
-    .lock-eye:focus-visible { outline:2px solid rgba(255,150,200,.7); outline-offset:1px; }
-    .lock-eye svg { width:19px; height:19px; display:block; pointer-events:none; }
-    .lock-eye .eye-off { display:none; }
-    .lock-eye[aria-pressed="true"] .eye-open { display:none; }
-    .lock-eye[aria-pressed="true"] .eye-off { display:block; }
-    #lockForm > button {
+    .lock-toggle:hover { color:#ffd5e8; }
+    .lock-toggle:focus-visible { outline:2px solid rgba(255,150,200,.7); outline-offset:2px; }
+    #lockForm > button[type="submit"] {
       padding:13px 20px;
       border-radius:999px;
       border:1px solid rgba(255,190,220,.45);
@@ -123,8 +124,8 @@
       transition:transform .25s ease, box-shadow .25s ease;
       box-shadow:0 10px 34px rgba(255,80,150,.22);
     }
-    #lockForm > button:hover { transform:translateY(-2px); box-shadow:0 16px 44px rgba(255,80,150,.35); }
-    #lockForm > button:active { transform:scale(.97); }
+    #lockForm > button[type="submit"]:hover { transform:translateY(-2px); box-shadow:0 16px 44px rgba(255,80,150,.35); }
+    #lockForm > button[type="submit"]:active { transform:scale(.97); }
     .lock-error { min-height:20px; margin-top:12px; font-size:12.5px; color:#ffb4c9; }
     .lock-card.shake { animation:lockShake .38s ease; }
     @keyframes lockShake {
@@ -783,10 +784,6 @@
     @media (max-width: 720px), (max-height: 480px) {
       #screen2.blown { padding-bottom:72px; }
     }
-    @media (max-width: 360px) {
-      #lockInput { padding:14px 38px; font-size:15px; }
-      #lockInput::placeholder { font-size:13px; }
-    }
 
     .btn:active { transform: translateY(1px) scale(.99); }
 
@@ -807,13 +804,8 @@
       <h1 class="lock-title">Ada kata kunci dulu</h1>
       <p class="lock-sub">Cuma buat kamu yang tahu.</p>
       <form id="lockForm">
-        <div class="lock-field">
-          <input id="lockInput" type="password" placeholder="Masukkan kata kunci..." aria-label="Kata kunci" autocomplete="off" autocapitalize="off" spellcheck="false" />
-          <button class="lock-eye" id="lockToggle" type="button" aria-label="Tampilkan kata kunci" aria-pressed="false" title="Tampilkan kata kunci">
-            <svg class="eye-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
-            <svg class="eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M10.6 5.1A10.9 10.9 0 0 1 12 5c6.4 0 10 7 10 7a19.8 19.8 0 0 1-3.2 4.1"/><path d="M6.6 6.6C3.9 8.4 2 12 2 12s3.6 7 10 7c1.6 0 3.1-.4 4.4-1.1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>
-          </button>
-        </div>
+        <input id="lockInput" type="password" placeholder="Masukkan kata kunci..." aria-label="Kata kunci" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button class="lock-toggle" id="lockToggle" type="button" aria-pressed="false">Lihat kata kunci</button>
         <button type="submit">Buka</button>
       </form>
       <p class="lock-error" id="lockError" role="alert"></p>
@@ -991,9 +983,9 @@
       const show = lockInput.type === 'password';
       lockInput.type = show ? 'text' : 'password';
       lockToggle.setAttribute('aria-pressed', String(show));
-      const label = show ? 'Sembunyikan kata kunci' : 'Tampilkan kata kunci';
-      lockToggle.setAttribute('aria-label', label);
-      lockToggle.setAttribute('title', label);
+      const label = show ? 'Sembunyikan kata kunci' : 'Lihat kata kunci';
+      lockToggle.textContent = label;
+      lockToggle.setAttribute('aria-label', show ? 'Sembunyikan kata kunci' : 'Tampilkan kata kunci');
       lockInput.focus({ preventScroll: true });
     });
 
