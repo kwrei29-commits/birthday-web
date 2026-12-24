@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a0510" />
   <title>Selamat Ulang Tahun, Seyla</title>
   <meta name="description" content="Kejutan ulang tahun kecil: kue, surat, tebak-tebakan, dan polaroid kenangan." />
   <meta property="og:type" content="website" />
@@ -22,10 +23,21 @@
   <link rel="preload" as="image" href="foto/WhatsApp-Foto-13.jpg" />
   <link rel="preload" as="image" href="foto/WhatsApp-Foto-36.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Inter:wght@300;400;500&family=Dancing+Script:wght@600;700&family=Great+Vibes&display=swap" rel="stylesheet">
   <style>
     * { margin:0; padding:0; box-sizing:border-box; }
     html, body { height:100%; overflow:hidden; }
+    html { color-scheme:dark; }
+    button:focus-visible, [role="button"]:focus-visible, a:focus-visible {
+      outline:2px solid #ffd0e6;
+      outline-offset:3px;
+    }
+    .cake:focus-visible { outline-offset:8px; border-radius:18px; }
+    main, .lock, .riddle-panel, .polaroid-panel, .polaroid-lightbox {
+      scrollbar-width:thin;
+      scrollbar-color:rgba(255,150,200,.35) transparent;
+    }
     body {
       font-family:'Inter', sans-serif;
       background:radial-gradient(120% 100% at 50% 110%, #2a0f22 0%, #160817 45%, #0a0510 100%);
@@ -96,13 +108,15 @@
     #lockInput:focus { border-color:rgba(255,150,200,.65); box-shadow:0 0 0 4px rgba(255,120,180,.12); }
     .lock-toggle {
       align-self:center;
-      margin-top:-4px;
-      padding:2px 6px;
+      margin:-12px 0 -10px;
+      padding:13px 10px 14px;
+      min-height:44px;
       border:0; border-radius:4px;
       background:transparent;
       color:#d9b6c7;
       font-family:'Inter', sans-serif;
       font-size:12.5px;
+      line-height:1.35;
       letter-spacing:.02em;
       text-decoration:underline;
       text-underline-offset:3px;
@@ -163,7 +177,7 @@
       position:relative; z-index:4;
       height:100%; height:100dvh;
       display:flex; align-items:center; justify-content:center;
-      padding:28px;
+      padding:calc(28px + env(safe-area-inset-top, 0px)) calc(28px + env(safe-area-inset-right, 0px)) calc(28px + env(safe-area-inset-bottom, 0px)) calc(28px + env(safe-area-inset-left, 0px));
       overflow-y:auto; overflow-x:hidden;
       -webkit-overflow-scrolling:touch;
       overscroll-behavior:contain;
@@ -173,7 +187,7 @@
       width:min(94vw, 600px); text-align:center;
       margin:auto;
       isolation:isolate;
-      transition:opacity .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1), filter .6s cubic-bezier(.22,.61,.36,1);
+      transition:opacity .6s cubic-bezier(.22,.61,.36,1), transform .6s cubic-bezier(.22,.61,.36,1), filter .6s cubic-bezier(.22,.61,.36,1), visibility 0s linear 0s;
     }
     .screen.hidden {
       opacity:0; visibility:hidden;
@@ -182,6 +196,7 @@
       pointer-events:none;
       position:absolute;
       z-index:1;
+      transition:opacity .35s ease, transform .35s ease, filter .35s ease, visibility 0s linear .35s;
     }
     #screen2 { position:relative; z-index:4; overflow:hidden; isolation:isolate; }
     #screen2.hidden { position:absolute; z-index:1; }
@@ -247,6 +262,7 @@
     .btn {
       margin-top:34px;
       display:inline-flex; align-items:center; gap:10px;
+      min-height:44px;
       padding:14px 34px;
       border-radius:999px;
       border:1px solid rgba(255,190,220,.45);
@@ -268,6 +284,8 @@
       transition:transform .3s ease;
     }
     .cake:hover { transform:scale(1.04); }
+    .cake.blown { cursor:default; }
+    .cake.blown:hover { transform:none; }
     .cake .plate { position:absolute; bottom:0; left:50%; transform:translateX(-50%); width:210px; height:16px; border-radius:50%; background:linear-gradient(180deg,#3a2433,#140b18); }
     .cake .layer { position:absolute; left:50%; transform:translateX(-50%); background:linear-gradient(180deg,#ffd0e2 0%, #ff9cc6 55%, #e072a8 100%); border-radius:10px; }
     .cake .layer.top { width:112px; height:44px; bottom:56px; }
@@ -348,7 +366,7 @@
     }
     .letter .sign { display:block; margin-top:18px; text-align:right; font-family:'Great Vibes', cursive; font-size:30px; line-height:1; color:#ffd0e6; }
     .hint { margin-top:14px; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase; color:#b193a5; opacity:.85; }
-    #cakeHint { transition: opacity .5s ease; }
+    #cakeHint, #hint2 { transition: opacity .5s ease, visibility .5s ease; }
 
     .wish {
       margin:14px auto 0; max-width:460px;
@@ -378,7 +396,9 @@
       margin:0;
       display:none;
       align-items:center;
+      justify-content:center;
       gap:8px;
+      min-height:44px;
       padding:10px 18px;
       border-radius:999px;
       border:1px dashed rgba(255,190,220,.35);
@@ -404,12 +424,18 @@
       position:fixed; inset:0; z-index:55;
       background:rgba(8,3,10,.74);
       backdrop-filter:blur(6px);
-      display:none;
+      visibility:hidden;
       opacity:0;
-      transition:opacity .35s ease;
+      pointer-events:none;
+      transition:opacity .35s ease, visibility 0s linear .35s;
       touch-action:none;
     }
-    .riddle-backdrop.show, .polaroid-backdrop.show { display:block; opacity:1; }
+    .riddle-backdrop.show, .polaroid-backdrop.show {
+      visibility:visible;
+      opacity:1;
+      pointer-events:auto;
+      transition:opacity .35s ease, visibility 0s linear 0s;
+    }
     .riddle-panel {
       position:fixed; left:50%; top:50%; z-index:60;
       width:min(92vw, 480px);
@@ -424,15 +450,18 @@
       border:1px solid rgba(255,190,220,.28);
       backdrop-filter:blur(16px);
       box-shadow:0 24px 80px rgba(0,0,0,.6);
-      display:none;
+      visibility:hidden;
       opacity:0;
+      pointer-events:none;
       transform:translate(-50%,-50%) translateY(10px) scale(.97);
-      transition:opacity .35s ease, transform .35s ease;
+      transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
     }
     .riddle-panel.show {
-      display:block;
+      visibility:visible;
       opacity:1;
+      pointer-events:auto;
       transform:translate(-50%,-50%) scale(1);
+      transition:opacity .35s ease, transform .35s ease, visibility 0s linear 0s;
     }
     .riddle-head {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -462,6 +491,7 @@
     .riddle-options { display:flex; flex-direction:column; gap:8px; }
     .riddle-option {
       text-align:left;
+      min-height:46px;
       padding:11px 14px;
       border-radius:12px;
       border:1px solid rgba(255,190,220,.2);
@@ -473,6 +503,8 @@
       transition:background .2s ease, border .2s ease, transform .2s ease;
     }
     .riddle-option:hover { background:rgba(255,120,180,.14); border-color:rgba(255,160,210,.55); transform:translateX(2px); }
+    .riddle-option:disabled { cursor:default; }
+    .riddle-option:disabled:hover { background:rgba(255,255,255,.04); border-color:rgba(255,190,220,.2); transform:none; }
     .riddle-option.correct { background:rgba(120,255,180,.16); border-color:rgba(120,255,180,.55); }
     .riddle-option.wrong { background:rgba(255,90,120,.16); border-color:rgba(255,90,120,.55); }
     .riddle-feedback {
@@ -481,6 +513,7 @@
     .riddle-next {
       margin-top:12px;
       display:none;
+      min-height:44px;
       padding:9px 18px;
       border-radius:999px;
       border:1px solid rgba(255,190,220,.4);
@@ -490,6 +523,7 @@
     .riddle-next.show { display:inline-block; }
     .riddle-result { display:none; margin-top:6px; }
     .riddle-result.show { display:block; }
+    .riddle-result:focus { outline:none; }
     .riddle-result p {
       font-family:'Playfair Display', serif;
       font-size:17px; line-height:1.6; color:#ffe2ef;
@@ -509,6 +543,7 @@
     .riddle-replay {
       margin-top:14px;
       display:inline-block;
+      min-height:44px;
       padding:8px 16px;
       border-radius:999px;
       border:1px dashed rgba(255,190,220,.4);
@@ -541,15 +576,18 @@
       border:1px solid rgba(255,190,220,.28);
       backdrop-filter:blur(16px);
       box-shadow:0 24px 80px rgba(0,0,0,.6);
-      display:none;
+      visibility:hidden;
       opacity:0;
+      pointer-events:none;
       transform:translate(-50%,-50%) translateY(10px) scale(.97);
-      transition:opacity .35s ease, transform .35s ease;
+      transition:opacity .35s ease, transform .35s ease, visibility 0s linear .35s;
     }
     .polaroid-panel.show {
-      display:block;
+      visibility:visible;
       opacity:1;
+      pointer-events:auto;
       transform:translate(-50%,-50%) scale(1);
+      transition:opacity .35s ease, transform .35s ease, visibility 0s linear 0s;
     }
     .polaroid-head {
       display:flex; align-items:center; justify-content:space-between; gap:12px;
@@ -595,9 +633,11 @@
       transform:rotate(var(--tilt));
       transition:transform .3s ease, box-shadow .3s ease;
       cursor:pointer;
+      text-align:center;
+    }
+    .polaroid-panel.show .polaroid {
       animation:polaroidIn .55s ease backwards;
       animation-delay:var(--delay, 0s);
-      text-align:center;
     }
     .polaroid:hover {
       transform:rotate(0deg) translateY(-5px) scale(1.03);
@@ -640,18 +680,25 @@
 
     .polaroid-lightbox {
       position:fixed; inset:0; z-index:70;
-      display:none; align-items:center; justify-content:center;
+      display:flex; align-items:center; justify-content:center;
       overflow-y:auto; overflow-x:hidden;
       -webkit-overflow-scrolling:touch;
       overscroll-behavior:contain;
-      padding:24px;
+      padding:calc(24px + env(safe-area-inset-top, 0px)) calc(24px + env(safe-area-inset-right, 0px)) calc(24px + env(safe-area-inset-bottom, 0px)) calc(24px + env(safe-area-inset-left, 0px));
       background:rgba(5,2,8,.9);
       backdrop-filter:blur(10px);
       cursor:zoom-out;
+      visibility:hidden;
       opacity:0;
-      transition:opacity .25s ease;
+      pointer-events:none;
+      transition:opacity .25s ease, visibility 0s linear .25s;
     }
-    .polaroid-lightbox.show { display:flex; opacity:1; }
+    .polaroid-lightbox.show {
+      visibility:visible;
+      opacity:1;
+      pointer-events:auto;
+      transition:opacity .25s ease, visibility 0s linear 0s;
+    }
     .polaroid-lightbox-inner {
       max-width:min(92vw, 520px);
       margin:auto;
@@ -663,7 +710,7 @@
     .polaroid-lightbox img {
       display:block;
       max-width:100%;
-      max-height:72vh;
+      max-height:72vh; max-height:72dvh;
       margin:0 auto;
       border-radius:4px;
       border:8px solid #fff8f5;
@@ -686,6 +733,7 @@
     }
     .polaroid-lightbox.has-nav .lightbox-controls { display:flex; }
     .lightbox-nav {
+      position:relative;
       width:38px; height:38px; border-radius:50%;
       border:1px solid rgba(255,190,220,.4);
       background:rgba(30,10,30,.55); color:#ffd5e8;
@@ -695,6 +743,7 @@
       backdrop-filter:blur(10px);
       transition:transform .2s ease, background .2s ease;
     }
+    .lightbox-nav::after { content:""; position:absolute; inset:-4px; border-radius:50%; }
     .lightbox-nav:hover { background:rgba(60,20,55,.75); transform:scale(1.08); }
     .lightbox-count {
       font-size:11.5px; letter-spacing:.16em; color:#d9b6c7;
@@ -752,9 +801,8 @@
     }
     .share-btn {
       right:calc(74px + env(safe-area-inset-right, 0px));
-      font-size:18px;
-      padding-bottom:2px;
     }
+    .share-btn svg { width:18px; height:18px; display:block; }
     .music-btn:hover, .share-btn:hover { transform:scale(1.08); background:rgba(60,20,55,.7); }
     .music-btn.playing { animation:pulse 1.6s ease-in-out infinite; }
     .share-toast {
@@ -778,7 +826,7 @@
     }
 
     @media (max-width: 480px) {
-      main { padding:20px 16px; }
+      main { padding:calc(20px + env(safe-area-inset-top, 0px)) calc(16px + env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) calc(16px + env(safe-area-inset-left, 0px)); }
       .cake { width:176px; height:146px; margin-bottom:12px; }
       .cake .plate { width:186px; }
       .cake .layer.top { width:100px; height:40px; bottom:50px; }
@@ -825,7 +873,7 @@
       <p class="lock-sub">Cuma buat kamu yang tahu.</p>
       <form id="lockForm">
         <input id="lockInput" type="password" placeholder="Masukkan kata kunci..." aria-label="Kata kunci" autocomplete="off" autocapitalize="off" spellcheck="false" />
-        <button class="lock-toggle" id="lockToggle" type="button" aria-pressed="false">Lihat kata kunci</button>
+        <button class="lock-toggle" id="lockToggle" type="button">Lihat kata kunci</button>
         <button type="submit">Buka</button>
       </form>
       <p class="lock-error" id="lockError" role="alert"></p>
@@ -836,7 +884,7 @@
   <div class="glow" aria-hidden="true"></div>
   <div class="bokeh" id="bokeh" aria-hidden="true"></div>
 
-  <main>
+  <main inert>
     <section class="screen" id="screen1">
       <div class="eyebrow">Happy Birthday</div>
       <h1>Untuk yang paling aku sayang<span class="name" id="girlName">Seyla</span></h1>
@@ -845,7 +893,7 @@
         Ada satu hal yang belum sempat aku bilang hari ini.<br>
         Klik tombol di bawah, ya.
       </p>
-      <button class="btn" id="startBtn"><span>🎂</span> Buka Kejutan</button>
+      <button class="btn" id="startBtn" type="button"><span>🎂</span> Buka Kejutan</button>
       <div class="hint">nyalakan suara untuk pengalaman terbaik</div>
     </section>
 
@@ -868,8 +916,8 @@
       <p class="wish" id="wish">Yeay! Semoga semua harapanmu menjadi kenyataan ❤️</p>
 
       <div class="secret-actions" id="secretActions">
-        <button class="riddle-trigger" id="riddleTrigger">✦ ada tebak-tebakan tersembunyi</button>
-        <button class="polaroid-trigger" id="polaroidTrigger">📸 polaroid kita</button>
+        <button class="riddle-trigger" id="riddleTrigger" type="button">✦ ada tebak-tebakan tersembunyi</button>
+        <button class="polaroid-trigger" id="polaroidTrigger" type="button">📸 polaroid kita</button>
       </div>
 
       <div class="letter" id="letter">
@@ -879,26 +927,28 @@
 
       <div class="hint" id="hint2">tiup lilinnya dulu</div>
     </section>
-    <button class="music-btn" id="musicBtn" type="button" aria-label="Putar musik" title="Musik">♪</button>
-    <button class="share-btn" id="shareBtn" type="button" aria-label="Bagikan link ke WhatsApp" title="Bagikan ke WhatsApp">↗</button>
+    <button class="music-btn" id="musicBtn" type="button" inert aria-label="Putar musik" title="Putar musik">♪</button>
+    <button class="share-btn" id="shareBtn" type="button" inert aria-label="Bagikan link ke WhatsApp" title="Bagikan ke WhatsApp">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+    </button>
   </main>
 
   <div class="riddle-backdrop" id="riddleBackdrop" aria-hidden="true"></div>
   <div class="riddle-panel" id="riddlePanel" role="dialog" aria-modal="true" aria-label="Tebak-tebakan" tabindex="-1">
     <div class="riddle-head">
       <span class="riddle-label">Tebak-tebakan</span>
-      <button class="riddle-close" id="riddleClose" title="Tutup">✕</button>
+      <button class="riddle-close" id="riddleClose" type="button" aria-label="Tutup tebak-tebakan" title="Tutup">✕</button>
     </div>
 
     <div id="riddleQuiz">
       <div class="riddle-step" id="riddleStep"></div>
-      <div class="riddle-question" id="riddleQuestion"></div>
+      <div class="riddle-question" id="riddleQuestion" aria-live="polite"></div>
       <div class="riddle-options" id="riddleOptions"></div>
       <div class="riddle-feedback" id="riddleFeedback" aria-live="polite"></div>
-      <button class="riddle-next" id="riddleNext">Lanjut</button>
+      <button class="riddle-next" id="riddleNext" type="button">Lanjut</button>
     </div>
 
-    <div class="riddle-result" id="riddleResult">
+    <div class="riddle-result" id="riddleResult" tabindex="-1">
       <p id="riddleResultText"></p>
       <p class="riddle-closing">Makasih udah jadi kamu. Aku sayang kamu, hari ini dan sesudahnya.</p>
       <span class="em">— 21.02.2025 ❤️</span>
@@ -913,15 +963,15 @@
         <div class="polaroid-title">Polaroid Kita</div>
         <div class="polaroid-sub">klik fotonya buat lihat lebih dekat</div>
       </div>
-      <button class="polaroid-close" id="polaroidClose" title="Tutup">✕</button>
+      <button class="polaroid-close" id="polaroidClose" type="button" aria-label="Tutup polaroid" title="Tutup">✕</button>
     </div>
     <div class="polaroid-grid" id="polaroidGrid"></div>
   </div>
 
-  <div class="polaroid-lightbox" id="polaroidLightbox" role="dialog" aria-modal="true" aria-label="Lihat foto" tabindex="-1">
+  <div class="polaroid-lightbox" id="polaroidLightbox" role="dialog" aria-modal="true" aria-label="Lihat foto" aria-describedby="polaroidLightboxCaption polaroidLightboxCount" tabindex="-1">
     <div class="polaroid-lightbox-inner">
       <img id="polaroidLightboxImg" alt="" />
-      <p id="polaroidLightboxCaption"></p>
+      <p id="polaroidLightboxCaption" aria-live="polite" aria-atomic="true"></p>
       <div class="lightbox-controls" id="lightboxControls">
         <button class="lightbox-nav" id="polaroidPrev" type="button" aria-label="Foto sebelumnya">‹</button>
         <span class="lightbox-count" id="polaroidLightboxCount"></span>
@@ -956,6 +1006,11 @@
       { src: "foto/WhatsApp-Foto-36.jpg", caption: "cewe cantik akuu yang gemoy", position: "50% 10%" },
     ];
 
+    const reduceMotionQuery = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
+    function prefersReducedMotion() {
+      return !!(reduceMotionQuery && reduceMotionQuery.matches);
+    }
+
     document.getElementById('girlName').textContent = CONFIG.name;
     document.getElementById('age').textContent = CONFIG.age;
     document.getElementById('letterText').textContent = CONFIG.letter;
@@ -964,8 +1019,7 @@
     function revealLetter() {
       const el = document.getElementById('letterText');
       const words = String(CONFIG.letter || '').split(/\s+/).filter(Boolean);
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce || words.length === 0) { el.textContent = CONFIG.letter; return; }
+      if (prefersReducedMotion() || words.length === 0) { el.textContent = CONFIG.letter; return; }
       el.textContent = '';
       const step = 1400 / words.length;
       words.forEach((word, i) => {
@@ -1001,13 +1055,25 @@
     const lockError = document.getElementById('lockError');
     const lockToggle = document.getElementById('lockToggle');
 
+    const mainEl = document.querySelector('main');
+
+    // Satu sumber kebenaran: apa pun overlay yang terbuka (kunci / riddle /
+    // polaroid / lightbox), latar belakang + tombol musik & bagikan dibuat inert.
+    function syncOverlayInert() {
+      const locked = !lock.classList.contains('hidden');
+      const modalOpen = riddlePanel.classList.contains('show') ||
+        polaroidPanel.classList.contains('show') ||
+        polaroidLightbox.classList.contains('show');
+      mainEl.inert = locked || modalOpen;
+      if (musicBtn) musicBtn.inert = locked || modalOpen;
+      if (shareBtn) shareBtn.inert = locked || modalOpen;
+      lock.inert = !locked;
+    }
+
     lockToggle.addEventListener('click', () => {
       const show = lockInput.type === 'password';
       lockInput.type = show ? 'text' : 'password';
-      lockToggle.setAttribute('aria-pressed', String(show));
-      const label = show ? 'Sembunyikan kata kunci' : 'Lihat kata kunci';
-      lockToggle.textContent = label;
-      lockToggle.setAttribute('aria-label', show ? 'Sembunyikan kata kunci' : 'Tampilkan kata kunci');
+      lockToggle.textContent = show ? 'Sembunyikan kata kunci' : 'Lihat kata kunci';
       lockInput.focus({ preventScroll: true });
     });
 
@@ -1016,6 +1082,7 @@
       if (lockInput.value.trim() === PASSWORD) {
         lockError.textContent = '';
         lock.classList.add('hidden');
+        syncOverlayInert();
         setTimeout(() => { if (startBtn) startBtn.focus({ preventScroll: true }); }, 50);
       } else {
         lockError.textContent = 'Kata kunci salah. Coba lagi ya.';
@@ -1073,6 +1140,8 @@
     let blown = false;
     let audioCtx = null;
 
+    syncOverlayInert();
+
     const bokeh = document.getElementById('bokeh');
     for (let i = 0; i < 18; i++) {
       const s = document.createElement('span');
@@ -1090,13 +1159,16 @@
     const MUSIC_TIME_KEY = 'birthday-music-time';
     let fadeTimer = 0;
     let musicStopping = false;
+    let musicPausedByUser = false;
     let lastTimeSaved = 0;
 
     function syncMusicBtn() {
       const on = !bgm.paused && !bgm.ended;
       musicBtn.classList.toggle('playing', on);
       musicBtn.textContent = on ? '♫' : '♪';
-      musicBtn.setAttribute('aria-label', on ? 'Jeda musik' : 'Putar musik');
+      const label = on ? 'Jeda musik' : 'Putar musik';
+      musicBtn.setAttribute('aria-label', label);
+      musicBtn.title = label;
     }
     function fadeVolume(to, ms, done) {
       clearInterval(fadeTimer);
@@ -1114,6 +1186,7 @@
     function toggleMusic() {
       if (bgm.paused) {
         musicStopping = false;
+        musicPausedByUser = false;
         bgm.volume = 0;
         const playing = bgm.play();
         fadeVolume(MUSIC_VOLUME, 400);
@@ -1123,9 +1196,11 @@
         }
       } else if (musicStopping) {
         musicStopping = false;
+        musicPausedByUser = false;
         fadeVolume(MUSIC_VOLUME, 220);
       } else {
         musicStopping = true;
+        musicPausedByUser = true;
         fadeVolume(0, 220, () => {
           musicStopping = false;
           bgm.pause();
@@ -1135,7 +1210,8 @@
       }
     }
     function saveMusicTime() {
-      try { localStorage.setItem(MUSIC_TIME_KEY, String(bgm.currentTime || 0)); } catch (e) {}
+      if (!(bgm.currentTime > 0)) return;
+      try { localStorage.setItem(MUSIC_TIME_KEY, String(bgm.currentTime)); } catch (e) {}
     }
     function restoreMusicTime() {
       try {
@@ -1157,6 +1233,7 @@
     addEventListener('beforeunload', saveMusicTime);
 
     bgm.addEventListener('play', syncMusicBtn);
+    bgm.addEventListener('pause', saveMusicTime);
     bgm.addEventListener('pause', syncMusicBtn);
     bgm.addEventListener('ended', syncMusicBtn);
     musicBtn.addEventListener('click', toggleMusic);
@@ -1239,6 +1316,7 @@
     }
 
     function spawnSmoke() {
+      if (prefersReducedMotion()) return;
       for (let i = 0; i < 12; i++) {
         const puff = document.createElement('div');
         puff.className = 'puff';
@@ -1258,15 +1336,16 @@
     startBtn.addEventListener('click', () => {
       if (started) return;
       started = true;
-      if (bgm.paused) toggleMusic();
+      if (bgm.paused && !musicPausedByUser) toggleMusic();
       screen1.classList.add('hidden');
 
       setTimeout(() => {
         activeSection = 2;
         lit = true;
         clearFx();
-        document.querySelector('main').scrollTop = 0;
+        mainEl.scrollTop = 0;
         screen2.classList.remove('hidden');
+        updateOrigin();
         const title = document.getElementById('screen2Title');
         if (title) title.focus({ preventScroll: true });
         spawnHearts(14);
@@ -1276,12 +1355,16 @@
     cake.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
       e.preventDefault();
-      cake.click();
+      if (!blown) cake.click();
     });
 
     cake.addEventListener('click', () => {
       if (blown || activeSection !== 2) return;
       blown = true;
+      cake.classList.add('blown');
+      cake.setAttribute('aria-disabled', 'true');
+      cake.setAttribute('aria-label', 'Lilin sudah ditiup');
+      cake.title = 'Lilin sudah ditiup';
 
       playBlowSound();
       flame.classList.add('blowing');
@@ -1296,7 +1379,9 @@
         spawnSmoke();
         window.dispatchEvent(new CustomEvent('extinguish'));
         cakeHint.style.opacity = '0';
-        hint2.textContent = 'lilin ditiup ✦';
+        cakeHint.style.visibility = 'hidden';
+        hint2.style.opacity = '0';
+        hint2.style.visibility = 'hidden';
       }, 1050);
 
       setTimeout(() => {
@@ -1374,6 +1459,7 @@
           if (idx === item.answer) {
             btn.classList.add('correct');
             riddleFeedback.textContent = item.feedback;
+            Array.from(riddleOptions.children).forEach((b) => { if (b !== btn) b.disabled = true; });
             riddleNext.classList.add('show');
             spawnHearts(6);
           } else {
@@ -1395,6 +1481,7 @@
       riddleReturnFocus = document.activeElement;
       riddlePanel.classList.add('show');
       riddleBackdrop.classList.add('show');
+      syncOverlayInert();
       riddlePanel.scrollTop = 0;
       // render hanya kalau kuis belum pernah dimulai / belum selesai;
       // kalau cuma ditutup lalu dibuka lagi, progress tetap terjaga
@@ -1408,6 +1495,7 @@
       const wasOpen = riddlePanel.classList.contains('show');
       riddlePanel.classList.remove('show');
       riddleBackdrop.classList.remove('show');
+      syncOverlayInert();
       if (wasOpen && riddleReturnFocus && riddleReturnFocus.isConnected && riddleReturnFocus.getClientRects().length) {
         riddleReturnFocus.focus({ preventScroll: true });
       }
@@ -1423,6 +1511,7 @@
     }
 
     function activeModal() {
+      if (lock && !lock.classList.contains('hidden')) return lock;
       if (polaroidLightbox.classList.contains('show')) return polaroidLightbox;
       if (riddlePanel.classList.contains('show')) return riddlePanel;
       if (polaroidPanel.classList.contains('show')) return polaroidPanel;
@@ -1453,8 +1542,8 @@
       }
       if (polaroidLightbox.classList.contains('show')) {
         if (e.key === 'Escape') { closeLightbox(); return; }
-        if (e.key === 'ArrowLeft') { stepLightbox(-1); return; }
-        if (e.key === 'ArrowRight') { stepLightbox(1); return; }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); stepLightbox(-1); return; }
+        if (e.key === 'ArrowRight') { e.preventDefault(); stepLightbox(1); return; }
       }
       if (e.key !== 'Escape') return;
       if (polaroidPanel.classList.contains('show')) closePolaroid();
@@ -1535,12 +1624,14 @@
       lightboxReturnFocus = document.activeElement;
       const idx = POLAROIDS.indexOf(item);
       showLightbox(idx >= 0 ? idx : 0);
+      syncOverlayInert();
       polaroidLightbox.focus({ preventScroll: true });
     }
 
     function closeLightbox(restoreFocus = true) {
       const wasOpen = polaroidLightbox.classList.contains('show');
       polaroidLightbox.classList.remove('show');
+      syncOverlayInert();
       if (restoreFocus && wasOpen && lightboxReturnFocus && lightboxReturnFocus.isConnected && lightboxReturnFocus.getClientRects().length) {
         lightboxReturnFocus.focus({ preventScroll: true });
       }
@@ -1578,6 +1669,7 @@
       polaroidReturnFocus = document.activeElement;
       polaroidPanel.classList.add('show');
       polaroidBackdrop.classList.add('show');
+      syncOverlayInert();
       polaroidPanel.scrollTop = 0;
       polaroidPanel.focus({ preventScroll: true });
     }
@@ -1587,6 +1679,7 @@
       polaroidPanel.classList.remove('show');
       polaroidBackdrop.classList.remove('show');
       closeLightbox(false);
+      syncOverlayInert();
       if (wasOpen && polaroidReturnFocus && polaroidReturnFocus.isConnected && polaroidReturnFocus.getClientRects().length) {
         polaroidReturnFocus.focus({ preventScroll: true });
       }
@@ -1601,6 +1694,12 @@
       closeLightbox();
     });
 
+    function focusFirstRiddleOption() {
+      const first = riddleOptions.querySelector('.riddle-option');
+      if (first) first.focus({ preventScroll: true });
+      else riddlePanel.focus({ preventScroll: true });
+    }
+
     riddleNext.addEventListener('click', () => {
       if (!riddleNext.classList.contains('show')) return;
       riddleNext.classList.remove('show');
@@ -1610,9 +1709,11 @@
         riddleResult.classList.add('show');
         riddleResultText.textContent = "Kamu berhasil nebak semuanya. Hadiahnya... aku, dan semua hari setelah 21 Februari 2025.";
         riddlePanel.scrollTop = 0;
+        riddleResult.focus({ preventScroll: true });
         spawnHearts(26);
       } else {
         renderRiddle();
+        focusFirstRiddleOption();
       }
     });
 
@@ -1623,6 +1724,7 @@
       riddleResult.classList.remove('show');
       renderRiddle();
       riddlePanel.scrollTop = 0;
+      focusFirstRiddleOption();
       spawnHearts(8);
     });
 
@@ -1648,6 +1750,7 @@
 
     const COLORS = ['#ff8fbe','#ffd0e6','#b68cff','#ffcf8a','#ffffff'];
     function makeBurst(x, y, n = 80) {
+      if (prefersReducedMotion()) return;
       for (let i = 0; i < n; i++) {
         const a = Math.random() * Math.PI * 2;
         const s = 2 + Math.random() * 6;
@@ -1659,6 +1762,7 @@
       sparks.push({ x, y, vx: Math.cos(a) * (0.2 + Math.random() * 0.6), vy: -0.3 - Math.random() * 0.9, life: 1, decay: 0.008 + Math.random() * 0.01, size: 1 + Math.random() * 1.5 });
     }
     function spawnHearts(n = 10, emojiList = ['💗','💖','✨','🤍','💕']) {
+      if (prefersReducedMotion()) return;
       for (let i = 0; i < n; i++) {
         const el = document.createElement('div');
         el.className = 'heart';
@@ -1675,8 +1779,7 @@
     }
 
     function spawnTapHearts(x, y) {
-      const reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      if (reduce) return;
+      if (prefersReducedMotion()) return;
       const emojis = ['💗','💖','✨','🤍','💕'];
       for (let i = 0; i < 3; i++) {
         const el = document.createElement('div');
@@ -1728,6 +1831,7 @@
 
     let t = 0;
     function frame() {
+      if (prefersReducedMotion()) { ctx.clearRect(0, 0, W, H); return; }
       t += 0.016;
       ctx.clearRect(0, 0, W, H);
 
