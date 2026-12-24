@@ -549,6 +549,11 @@
       justify-content:center;
       padding:10px 4px 14px;
     }
+    .polaroid-grid.triple {
+      grid-template-columns:repeat(3, minmax(0, 230px));
+      justify-content:center;
+      padding:10px 4px 14px;
+    }
     .polaroid {
       --tilt:-2deg;
       appearance:none;
@@ -704,6 +709,8 @@
       .polaroid-panel { padding:18px 14px 16px; }
       .polaroid-title { font-size:27px; }
       .polaroid-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:13px; padding:4px 2px 8px; }
+      .polaroid-grid.triple { grid-template-columns:repeat(2, minmax(0, 1fr)); }
+      .polaroid-grid.triple .polaroid:last-child { grid-column:1 / -1; justify-self:center; width:calc(50% - 7px); }
       .polaroid { padding:6px 6px 10px; }
       .polaroid-caption { font-size:13.5px; margin-top:7px; }
       .polaroid-lightbox p { font-size:17px; }
@@ -852,6 +859,7 @@
     const POLAROIDS = [
       { src: "foto/WhatsApp-Foto-06.jpg", caption: "Pas sidang PKL kita" },
       { src: "foto/WhatsApp-Foto-13.jpg", caption: "dua orang cantik", position: "60% center" },
+      { src: "foto/WhatsApp-Foto-36.jpg", caption: "cewe cantik akuu yang gemoy", position: "50% 10%" },
     ];
 
     document.getElementById('girlName').textContent = CONFIG.name;
@@ -1198,6 +1206,7 @@
     function renderPolaroids() {
       if (POLAROIDS.length === 1) polaroidGrid.classList.add('single');
       else if (POLAROIDS.length === 2) polaroidGrid.classList.add('double');
+      else if (POLAROIDS.length === 3) polaroidGrid.classList.add('triple');
       POLAROIDS.forEach((item, i) => {
         const card = document.createElement('button');
         card.type = 'button';
